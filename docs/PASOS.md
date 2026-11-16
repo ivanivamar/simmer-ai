@@ -21,7 +21,7 @@ Cómo usarla:
 
 1. Crea el proyecto con Angular 22: componentes standalone, sin zone.js, con enrutado y sin renderizado en servidor.
 2. Monta la estructura de carpetas del plan (`core`, `shared`, `features`) y una ruta de carga diferida vacía por cada funcionalidad.
-3. Configura lint, formato y tests, con un script para cada uno.
+3. Configura lint, formato y tests: `npm run lint`, `npm run format` y `npm test`. Para comprobar el formato sin cambiar archivos, usa `npm run format:check`.
 4. Sube el primer commit a GitHub y protege la rama `main` para que solo entre código por pull request.
 
 **Comprobación:** el proyecto arranca en local y lint, tests y build pasan sin errores.
