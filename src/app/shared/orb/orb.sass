@@ -23,9 +23,15 @@
   filter: blur(calc(var(--orb-size) * 0.085))
   opacity: 0.75
   animation: orb-spin 3.6s linear infinite
+  // Capa propia: el giro lo hace la GPU sin volver a dibujar el desenfoque.
+  will-change: transform
 
 :host(.orb--working) .sphere
   animation: orb-pulse 2.4s ease-in-out infinite
+  // Sin esto, el navegador vuelve a dibujar los degradados en cada fotograma
+  // del latido y la animación va a saltos.
+  will-change: transform
+  backface-visibility: hidden
 
 @keyframes orb-spin
   to
