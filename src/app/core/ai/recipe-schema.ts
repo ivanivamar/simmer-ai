@@ -35,7 +35,7 @@ export const RESPONSE_SCHEMA = {
             properties: {
               name: { type: 'string' },
               quantity: { type: ['number', 'null'] },
-              unit: { type: ['string', 'null'], enum: [...UNITS, null] },
+              unit: { anyOf: [{ type: 'string', enum: [...UNITS] }, { type: 'null' }] },
               inPantry: { type: 'boolean' },
             },
             required: ['name', 'quantity', 'unit', 'inPantry'],

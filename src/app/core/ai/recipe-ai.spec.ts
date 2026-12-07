@@ -40,6 +40,7 @@ describe('RecipeAi', () => {
   });
 
   it('reintenta una vez si la respuesta no cumple el esquema', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     attempt
       .mockRejectedValueOnce(new InvalidAiResponse('x'))
       .mockResolvedValueOnce({ type: 'recipe', recipe: SAMPLE_RECIPE });
@@ -48,12 +49,14 @@ describe('RecipeAi', () => {
   });
 
   it('no reintenta más de una vez', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     attempt.mockRejectedValue(new InvalidAiResponse('x'));
     await expect(ai.generateRecipe(call)).rejects.toMatchObject({ kind: 'invalid' });
     expect(attempt).toHaveBeenCalledTimes(2);
   });
 
   it('no reintenta otros errores', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     attempt.mockRejectedValue({ customErrorData: { status: 429 } });
     await expect(ai.generateRecipe(call)).rejects.toMatchObject({ kind: 'quota' });
     expect(attempt).toHaveBeenCalledTimes(1);
@@ -65,14 +68,40 @@ describe('classifyAiError', () => {
     [{ customErrorData: { status: 429 } }, 'quota'],
     [{ message: 'RESOURCE_EXHAUSTED' }, 'quota'],
     [{ customErrorData: { status: 503 } }, 'unavailable'],
-    [{ code: 'api-not-enabled' }, 'unavailable'],
-    [{ code: 'fetch-error' }, 'network'],
+    [{ code: 'api-not-enabled' }, 'setup'],
+    [
+      {
+        code: 'fetch-error',
+        customErrorData: { status: 404 },
+        message: '[404 ] models/x is not found',
+      },
+      'setup',
+    ],
+    [{ code: 'fetch-error', customErrorData: { status: 403 } }, 'setup'],
+    [
+      {
+        code: 'fetch-error',
+        customErrorData: { status: 400 },
+        message: '[400 ] Invalid JSON schema',
+      },
+      'request',
+    ],
+    [{ code: 'error', message: 'Error fetching from https://x: Failed to fetch' }, 'network'],
     [new DOMException('x', 'AbortError'), 'cancelled'],
     [new InvalidAiResponse('x'), 'invalid'],
     [{ message: 'Candidate was blocked due to SAFETY' }, 'blocked'],
     [new Error('rara'), 'unknown'],
   ])('clasifica %o como %s', (error, kind) => {
     expect(classifyAiError(error).kind).toBe(kind);
+  });
+
+  it('incluye el código y el mensaje del servidor para diagnosticar', () => {
+    const error = classifyAiError({
+      code: 'fetch-error',
+      customErrorData: { status: 400 },
+      message: 'Error fetching from https://x: [400 Bad Request] Invalid JSON payload',
+    });
+    expect(error.message).toContain('(error 400: Invalid JSON payload)');
   });
 
   it('mantiene un RecipeAiError tal cual', () => {

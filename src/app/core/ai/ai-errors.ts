@@ -1,15 +1,25 @@
 import { InvalidAiResponse } from './parse-response';
 
 export type AiErrorKind =
-  'quota' | 'network' | 'invalid' | 'blocked' | 'unavailable' | 'cancelled' | 'unknown';
+  | 'quota'
+  | 'network'
+  | 'invalid'
+  | 'blocked'
+  | 'unavailable'
+  | 'setup'
+  | 'request'
+  | 'cancelled'
+  | 'unknown';
 
 /** Error de la IA ya clasificado, con un mensaje para el usuario. */
 export class RecipeAiError extends Error {
   constructor(
     readonly kind: AiErrorKind,
     override readonly cause?: unknown,
+    /** Detalle técnico (código HTTP y mensaje del servidor) para diagnosticar. */
+    readonly detail?: string,
   ) {
-    super(AI_ERROR_MESSAGES[kind]);
+    super(detail ? `${AI_ERROR_MESSAGES[kind]} (${detail})` : AI_ERROR_MESSAGES[kind]);
     this.name = 'RecipeAiError';
   }
 }
@@ -20,6 +30,8 @@ export const AI_ERROR_MESSAGES: Record<AiErrorKind, string> = {
   invalid: 'Simmer se ha liado con la receta. Vuelve a intentarlo.',
   blocked: 'Simmer no puede ayudar con esa petición. Prueba a pedirlo de otra forma.',
   unavailable: 'Simmer no está disponible ahora mismo. Vuelve a intentarlo en un momento.',
+  setup: 'Simmer no está bien configurado (AI Logic, App Check o el modelo).',
+  request: 'La petición a Simmer no es válida. Es un fallo de la app, no tuyo.',
   cancelled: 'Has detenido la receta.',
   unknown: 'No se pudo generar la receta. Vuelve a intentarlo.',
 };
@@ -37,19 +49,33 @@ export function classifyAiError(error: unknown): RecipeAiError {
 
   const e = error as { code?: string; message?: string; customErrorData?: { status?: number } };
   const status = e?.customErrorData?.status;
-  const message = (e?.message ?? '').toLowerCase();
-  if (status === 429 || message.includes('quota') || message.includes('resource_exhausted')) {
+  const message = e?.message ?? '';
+  const lower = message.toLowerCase();
+  // El SDK incluye el mensaje del servidor tras «[código estado]».
+  const serverMessage = message.replace(/^.*?\]\s*/, '').slice(0, 160);
+  const detail = status ? `error ${status}: ${serverMessage}` : undefined;
+
+  if (status === 429 || lower.includes('resource_exhausted')) {
     return new RecipeAiError('quota', error);
   }
-  if (status === 503 || status === 500 || e?.code === 'api-not-enabled') {
-    return new RecipeAiError('unavailable', error);
+  if (e?.code === 'api-not-enabled')
+    return new RecipeAiError('setup', error, 'AI Logic sin activar');
+  if (status === 401 || status === 403 || status === 404) {
+    return new RecipeAiError('setup', error, detail);
   }
-  if (message.includes('blocked') || message.includes('safety')) {
+  if (status === 400) return new RecipeAiError('request', error, detail);
+  if (status !== undefined && status >= 500) return new RecipeAiError('unavailable', error);
+  if (lower.includes('blocked') || lower.includes('safety')) {
     return new RecipeAiError('blocked', error);
   }
-  if (e?.code === 'fetch-error' || error instanceof TypeError) {
+  // Sin respuesta del servidor: la petición no llegó (red caída o bloqueada).
+  if (
+    lower.includes('failed to fetch') ||
+    lower.includes('networkerror') ||
+    error instanceof TypeError
+  ) {
     return new RecipeAiError('network', error);
   }
   if (e?.code === 'parse-failed') return new RecipeAiError('invalid', error);
-  return new RecipeAiError('unknown', error);
+  return new RecipeAiError('unknown', error, message ? message.slice(0, 160) : undefined);
 }

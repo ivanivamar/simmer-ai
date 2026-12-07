@@ -43,14 +43,21 @@ export class RecipeAi {
     try {
       return await this.attempt(prompt, call);
     } catch (error) {
-      const classified = classifyAiError(error);
+      const classified = this.report(error);
       if (classified.kind !== 'invalid' || call.signal?.aborted) throw classified;
       try {
         return await this.attempt(prompt, call);
       } catch (retryError) {
-        throw classifyAiError(retryError);
+        throw this.report(retryError);
       }
     }
+  }
+
+  /** Clasifica el error y deja el original en la consola para diagnosticar. */
+  private report(error: unknown) {
+    const classified = classifyAiError(error);
+    if (classified.kind !== 'cancelled') console.error('[Simmer IA]', classified.kind, error);
+    return classified;
   }
 
   private async attempt(prompt: string, call: GenerateRecipeCall): Promise<AiResponse> {
