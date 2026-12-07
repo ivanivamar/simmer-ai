@@ -61,6 +61,21 @@ describe('RecipeAi', () => {
     await expect(ai.generateRecipe(call)).rejects.toMatchObject({ kind: 'quota' });
     expect(attempt).toHaveBeenCalledTimes(1);
   });
+
+  it('un corte que no pidió el usuario no se muestra como «detenida»', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    attempt.mockRejectedValue(new DOMException('timeout', 'AbortError'));
+    await expect(ai.generateRecipe(call)).rejects.toMatchObject({ kind: 'unavailable' });
+  });
+
+  it('si la para el usuario, sí es «detenida»', async () => {
+    const abort = new AbortController();
+    abort.abort();
+    attempt.mockRejectedValue(new DOMException('stop', 'AbortError'));
+    await expect(ai.generateRecipe({ ...call, signal: abort.signal })).rejects.toMatchObject({
+      kind: 'cancelled',
+    });
+  });
 });
 
 describe('classifyAiError', () => {

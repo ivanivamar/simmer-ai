@@ -10,3 +10,7 @@ export const firebaseConfig: FirebaseOptions = {
   messagingSenderId: '203290318181',
   appId: '1:203290318181:web:803137946ec54ba72a7d8c',
 };
+
+// Clave de sitio de reCAPTCHA Enterprise para App Check (también es pública).
+// AI Logic exige App Check: sin esta clave, la IA responde 401/403.
+export const recaptchaSiteKey = '';

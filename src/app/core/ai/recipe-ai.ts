@@ -1,4 +1,5 @@
 import { inject, Service } from '@angular/core';
+import { ensureAppCheck } from '../firebase/app-check';
 import { FirebaseServices } from '../firebase/firebase';
 import type { AiResponse } from '../recipes/recipe';
 import { classifyAiError, RecipeAiError } from './ai-errors';
@@ -43,19 +44,23 @@ export class RecipeAi {
     try {
       return await this.attempt(prompt, call);
     } catch (error) {
-      const classified = this.report(error);
+      const classified = this.report(error, call.signal);
       if (classified.kind !== 'invalid' || call.signal?.aborted) throw classified;
       try {
         return await this.attempt(prompt, call);
       } catch (retryError) {
-        throw this.report(retryError);
+        throw this.report(retryError, call.signal);
       }
     }
   }
 
   /** Clasifica el error y deja el original en la consola para diagnosticar. */
-  private report(error: unknown) {
-    const classified = classifyAiError(error);
+  private report(error: unknown, signal?: AbortSignal) {
+    let classified = classifyAiError(error);
+    // Solo es «detenida» si la paró el usuario; si no, la cortó el SDK (tiempo agotado).
+    if (classified.kind === 'cancelled' && !signal?.aborted) {
+      classified = new RecipeAiError('unavailable', error, 'la petición se cortó');
+    }
     if (classified.kind !== 'cancelled') console.error('[Simmer IA]', classified.kind, error);
     return classified;
   }
@@ -77,6 +82,7 @@ export class RecipeAi {
       // Carga diferida: el SDK de IA solo se descarga al pedir la primera receta.
       const [{ getAI, getGenerativeModel, ThinkingLevel, GoogleAIBackend }, modelName] =
         await Promise.all([import('firebase/ai'), this.modelName()]);
+      await ensureAppCheck(this.app);
       const ai = getAI(this.app, { backend: new GoogleAIBackend() });
       return getGenerativeModel(ai, {
         model: modelName,
