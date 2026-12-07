@@ -1,0 +1,47 @@
+// Estados de interacción del sistema de diseño. Ninguno cambia el color ni el
+// brillo del texto: se usa un velo del color del texto, un halo o movimiento.
+
+@mixin transition
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease, filter var(--duration-fast) ease, opacity var(--duration-fast) ease
+
+// Velo del color del texto sobre el fondo del elemento.
+@mixin veil($amount)
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentcolor $amount, transparent)
+
+// Botón principal claro, sobre fondo oscuro.
+@mixin lift-light
+  +transition
+
+  @media (hover: hover)
+    &:hover:not(:disabled)
+      transform: translateY(-1px)
+      box-shadow: 0 0 0 4px rgb(255 255 255 / 16%), 0 10px 24px -10px rgb(255 255 255 / 50%)
+
+  &:active:not(:disabled)
+    transform: scale(0.97)
+    +veil(14%)
+
+// Botón principal oscuro, dentro del panel claro.
+@mixin lift-ink
+  +transition
+
+  @media (hover: hover)
+    &:hover:not(:disabled)
+      transform: translateY(-1px)
+      box-shadow: 0 0 0 4px rgb(17 17 19 / 12%), 0 10px 22px -10px rgb(17 17 19 / 60%)
+
+  &:active:not(:disabled)
+    transform: scale(0.97)
+    +veil(18%)
+
+// Botones redondos, chips y botones suaves: velo al pasar y al pulsar.
+@mixin veiled($press-scale: 0.97)
+  +transition
+
+  @media (hover: hover)
+    &:hover:not(:disabled)
+      +veil(9%)
+
+  &:active:not(:disabled)
+    transform: scale($press-scale)
+    +veil(17%)
