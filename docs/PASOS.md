@@ -73,11 +73,11 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 
 ### E. PWA
 
-23. Añadir el soporte de PWA de Angular (service worker y manifiesto).
-24. Completar el manifiesto: nombre, nombre corto, modo independiente, color de tema y de fondo iguales al fondo de la app, e iconos de 192 y 512 px más uno adaptable (maskable) con el orbe dentro del círculo central que ocupa el 80 % del lienzo.
-25. Avisar cuando hay versión nueva y recargar al aceptarlo.
+23. ✓ Añadir el soporte de PWA de Angular (service worker y manifiesto).
+24. ✓ Completar el manifiesto: nombre, nombre corto, modo independiente, color de tema y de fondo iguales al fondo de la app, e iconos de 192 y 512 px más uno adaptable (maskable) con el orbe dentro del círculo central que ocupa el 80 % del lienzo.
+25. ✓ Avisar cuando hay versión nueva y recargar al aceptarlo.
 
-**Comprobación:** la auditoría de Lighthouse la da por instalable; **[Iván]** la instalas en Windows desde Edge o Chrome y se abre en su propia ventana.
+**Comprobación:** ✓ Chrome no da errores de instalación, el service worker controla la página y carga sin conexión (comprobado sobre el build de producción); **[Iván]** la instalas en Windows desde Edge o Chrome y se abre en su propia ventana.
 
 ### F. Integración continua y despliegue
 

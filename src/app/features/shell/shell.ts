@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
 import { DESKTOP_QUERY, mediaQuery } from '../../core/layout/media';
+import { AppUpdates } from '../../core/pwa/app-updates';
 import { PreferencesService } from '../../core/preferences/preferences-service';
 import { ConfirmHost } from '../../shared/confirm/confirm-host';
 import { Icon } from '../../shared/icon/icon';
@@ -59,6 +60,11 @@ export class Shell {
   protected readonly initial = computed(() =>
     displayName(this.auth.user()?.displayName).charAt(0).toUpperCase(),
   );
+
+  constructor() {
+    // Los avisos de versión nueva se muestran aquí, donde está el ToastHost.
+    inject(AppUpdates).start();
+  }
 
   protected onRequest(): void {
     // La generación llega en la fase 1; mientras, el campo avisa y conserva el texto.
