@@ -82,10 +82,10 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 ### F. Integración continua y despliegue
 
 26. ✓ Crear `ci.yml`: instalar, lint, formato, tests (incluidos los de reglas) y build en cada pull request y push.
-27. Crear `deploy-web.yml`: build de producción y despliegue a Hosting al llegar a `main`, y canal de vista previa en cada pull request.
-28. **[Iván]** Crear la cuenta de servicio para el despliegue (la CLI de Firebase puede generarla) y guardarla en GitHub Secrets.
+27. ✓ Crear `deploy-web.yml`: build de producción y despliegue a Hosting cuando CI pasa en `main`; también se puede lanzar a mano desde Actions. Sin canales de vista previa por ahora: el inicio de sesión con Google no funcionaría en sus dominios sin autorizarlos uno a uno.
+28. **[Iván]** Crear la cuenta de servicio para el despliegue y guardarla en GitHub Secrets como `FIREBASE_SERVICE_ACCOUNT_SIMMER_AI`. La forma más corta es `firebase init hosting:github`: crea la cuenta y el secreto; después se borran los dos workflows `firebase-hosting-*.yml` que genera, porque ya está `deploy-web.yml`. Las reglas de Firestore se siguen desplegando a mano con `firebase deploy --only firestore:rules`.
 
-**Comprobación:** un cambio fusionado en `main` aparece publicado solo, y una pull request recibe su URL de vista previa.
+**Comprobación:** un push a `main` con CI en verde aparece publicado solo en `https://simmer-ai.web.app`.
 
 **Resultado de la fase:** app vacía desplegada, con login, navegación y los componentes base, instalada en Windows.
 
