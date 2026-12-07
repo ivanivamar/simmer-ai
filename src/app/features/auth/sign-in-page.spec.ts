@@ -26,6 +26,7 @@ describe('SignInPage', () => {
   it('muestra el botón de Google', async () => {
     const { el } = await render();
     expect(button(el).textContent?.trim()).toBe('Continuar con Google');
+    expect(button(el).querySelector('svg.google')).not.toBeNull();
     expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -46,11 +47,11 @@ describe('SignInPage', () => {
     expect(el.querySelector('.error')?.textContent).toContain('No hay conexión');
   });
 
-  it('con una cuenta sin acceso muestra su UID y permite cerrar sesión', async () => {
-    auth.signInAs('uid-de-prueba', false, 'otra@example.com');
+  it('con una cuenta sin acceso muestra un aviso y permite cerrar sesión', async () => {
+    auth.signInAs('otra-cuenta', false, 'otra@example.com');
     const { el, fixture } = await render();
+    expect(el.querySelector('.notice')?.textContent).toContain('Esta cuenta no tiene acceso');
     expect(el.querySelector('.notice')?.textContent).toContain('otra@example.com');
-    expect(el.querySelector('.uid')?.textContent).toBe('uid-de-prueba');
     expect(button(el).textContent?.trim()).toBe('Usar otra cuenta de Google');
 
     el.querySelector<HTMLButtonElement>('.notice button')!.click();

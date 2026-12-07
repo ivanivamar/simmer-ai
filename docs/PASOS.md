@@ -45,7 +45,7 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 7. ✓ **[Iván]** Registrar una app web en el proyecto y pasar a Claude su configuración. Esa configuración es pública por diseño: lo que protege los datos son las reglas y App Check.
 8. ✓ Completar `firebase.json`: redirección de todas las rutas a `index.html` en Hosting y emuladores de Auth y Firestore para desarrollar en local.
 9. ✓ Escribir las reglas: denegar todo por defecto y permitir leer y escribir solo bajo `users/{uid}` cuando el usuario sea ese `uid` y además sea el propietario. Con tests de reglas sobre el emulador (`npm run test:rules`, necesita Java). Hasta el paso 10 el UID del propietario es un marcador, así que nadie puede entrar.
-10. **[Iván]** Iniciar sesión una vez con `npm start`: mientras no haya propietario, la pantalla de entrada muestra el UID de la cuenta. Pasárselo a Claude para fijarlo en `src/app/core/auth/owner.ts` y en `firestore.rules`, y desplegar las reglas con `firebase deploy --only firestore:rules`.
+10. ✓ UID del propietario fijado en `src/app/core/auth/owner.ts` y en `firestore.rules`; un test comprueba que coinciden. **[Iván]** Desplegar las reglas con `firebase deploy --only firestore:rules`.
 
 **Comprobación:** los tests de reglas pasan: el propietario lee y escribe en su rama y cualquier otra cuenta recibe permiso denegado.
 
@@ -54,7 +54,7 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 11. ✓ AngularFire 21 no admite Angular 22 ni TypeScript 6 (comprobado el 2026-12-07), así que se usa el SDK modular de Firebase envuelto en servicios propios.
 12. ✓ Inicializar Firebase al arrancar la app y activar la caché persistente de Firestore con soporte para varias pestañas. Firestore va en su propio servicio para no cargarlo en la pantalla de entrada.
 13. ✓ Crear el servicio de autenticación con el estado de sesión como señal, y una guarda que redirija a Entrar si no hay sesión.
-14. ✓ Construir la pantalla **Entrar** con inicio de sesión por ventana emergente. Pendiente: el botón aún no lleva el logotipo de Google que piden sus normas de marca; hay que añadirlo desde los recursos oficiales de Google. Se comprobará otra vez dentro de la TWA en la fase 7.
+14. ✓ Construir la pantalla **Entrar** con inicio de sesión por ventana emergente. El botón lleva el logotipo oficial de Google, como piden sus normas de marca. Se comprobará otra vez dentro de la TWA en la fase 7.
 15. ✓ Si entra una cuenta que no es la del propietario, mostrar un aviso claro con la opción de cerrar sesión o usar otra cuenta.
 
 **Comprobación:** **[Iván]** inicias sesión, recargas y sigues dentro; con otra cuenta de Google ves el aviso y no accedes a nada.

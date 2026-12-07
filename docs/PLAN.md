@@ -372,7 +372,7 @@ Notas sobre el orden:
 1. ¿Imagen para todas las recetas generadas, o solo para las que se guardan?
 2. ¿Cuándo se guarda una receta generada: automáticamente al terminar (todo queda en el historial y se elimina lo que no guste) o solo al pulsar guardar? Afecta al historial que ve la IA y a la cuota de imágenes.
 3. ¿Se mantiene la función de preguntar a Simmer durante el modo cocina? Si se mantiene, falta diseñar la respuesta.
-4. El botón «Continuar con Google» debe seguir las normas de marca de Google al implementarlo.
+4. ~~El botón «Continuar con Google» debe seguir las normas de marca de Google.~~ Hecho: lleva el logotipo oficial.
 5. Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.
 6. Almacenamiento de imágenes: subdocumento de Firestore o Cloud Storage, según lo que se verifique en la sección 9.
 7. Cómo se genera el menú semanal: recetas completas de una vez, o primero títulos y la receta completa al confirmar cada hueco.

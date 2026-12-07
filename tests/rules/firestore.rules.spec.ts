@@ -34,8 +34,10 @@ const other = () => env.authenticatedContext(otherUid).firestore();
 const anonymous = () => env.unauthenticatedContext().firestore();
 
 describe('reglas de Firestore', () => {
-  it('encuentra el UID del propietario en las reglas', () => {
+  it('usa el mismo UID del propietario que la app', () => {
+    const appOwner = readFileSync('src/app/core/auth/owner.ts', 'utf8');
     expect(ownerUid).not.toBe('');
+    expect(appOwner).toContain(`OWNER_UID = '${ownerUid}'`);
   });
 
   it('el propietario lee y escribe su documento y sus subcolecciones', async () => {

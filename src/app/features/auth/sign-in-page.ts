@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FirebaseError } from 'firebase/app';
 import { AuthService } from '../../core/auth/auth-service';
-import { OWNER_UID, OWNER_UID_PLACEHOLDER } from '../../core/auth/owner';
 
 /** Errores de la ventana de Google que no merecen aviso: el usuario la ha cerrado. */
 const IGNORED_ERRORS = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request']);
@@ -35,7 +34,6 @@ export class SignInPage {
     const user = this.auth.user();
     return user && !this.auth.isOwner() ? user : null;
   });
-  protected readonly ownerPending = OWNER_UID === OWNER_UID_PLACEHOLDER;
 
   constructor() {
     effect(() => {

@@ -1,13 +1,14 @@
 rules_version = '2';
 
-// Simmer AI es de un solo usuario: solo el propietario puede leer y escribir,
+// Simmer AI es de un solo usuario: solo el propietario (el mismo UID que en
+// src/app/core/auth/owner.ts) puede leer y escribir,
 // y únicamente dentro de su propia rama users/{uid}. Todo lo demás se deniega.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
       return request.auth != null
         && request.auth.uid == uid
-        && request.auth.uid == 'OWNER_UID_PENDIENTE';
+        && request.auth.uid == 'Bx0FQe4acEQw6O98kS5AItlMbDE2';
     }
 
     match /users/{uid}/{document=**} {

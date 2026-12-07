@@ -71,16 +71,6 @@ h1
     color: var(--ink-muted)
     overflow-wrap: anywhere
 
-.uid
-  display: block
-  margin-top: 10px
-  padding: 10px 12px
-  border-radius: 12px
-  background: var(--ground)
-  font-size: 13px
-  user-select: all
-  overflow-wrap: anywhere
-
 .link
   margin-top: 10px
   min-height: 44px
@@ -112,8 +102,17 @@ h1
   font: inherit
   font-size: 16px
   font-weight: 700
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 12px
   cursor: pointer
   transition: transform 0.16s ease, box-shadow 0.16s ease
+
+  .google
+    width: 20px
+    height: 20px
+    flex-shrink: 0
 
   &:hover:not(:disabled)
     transform: translateY(-1px)
