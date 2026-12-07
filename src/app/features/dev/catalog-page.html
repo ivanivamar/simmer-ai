@@ -60,6 +60,46 @@
   </section>
 
   <section>
+    <h2>Campo de petición</h2>
+    <app-prompt-field (submitted)="sent.set($event)" />
+    <app-prompt-field
+      class="gap"
+      variant="box"
+      [minRows]="3"
+      placeholder="Pídele una receta a Simmer: algo rápido con pollo y arroz, que pique un poco…"
+      (submitted)="sent.set($event)"
+    />
+    @if (sent()) {
+      <p class="result">Enviado: {{ sent() }}</p>
+    }
+  </section>
+
+  <section>
+    <h2>Estado vacío</h2>
+    <app-empty-state
+      title="Tu despensa está vacía"
+      text="Añade lo que tengas en casa. Simmer lo tendrá en cuenta al proponerte recetas, pero no se limitará a ello."
+    >
+      @for (item of ['Sal', 'Aceite de oliva', 'Ajo']; track item) {
+        <button appChip><app-icon name="add" [size]="16" />{{ item }}</button>
+      }
+    </app-empty-state>
+  </section>
+
+  <section>
+    <h2>Avisos y confirmación</h2>
+    <div class="row">
+      <button appButton variant="text" (click)="showError()">Aviso de error</button>
+      <button appButton variant="text" (click)="showOffline()">Aviso sin conexión</button>
+      <button appButton variant="text" (click)="showInfo()">Aviso que se cierra solo</button>
+      <button appButton variant="text" (click)="askDelete()">Confirmar eliminación</button>
+    </div>
+    @if (confirmed()) {
+      <p class="result">{{ confirmed() }}</p>
+    }
+  </section>
+
+  <section>
     <h2>Iconos</h2>
     <div class="icons">
       @for (icon of icons; track icon) {
@@ -72,3 +112,5 @@
     </div>
   </section>
 </main>
+<app-toast-host />
+<app-confirm-host />

@@ -1,0 +1,102 @@
+@use 'states'
+
+// En móvil flota sobre el campo de petición y las pestañas; en escritorio,
+// centrado abajo. El armazón ajusta la altura con --toast-bottom.
+:host
+  position: fixed
+  z-index: 30
+  left: 12px
+  right: 12px
+  bottom: var(--toast-bottom, 28px)
+  pointer-events: none
+
+  @media (min-width: 720px)
+    left: 50%
+    right: auto
+    width: 480px
+    max-width: calc(100% - 32px)
+    transform: translateX(-50%)
+
+.toast
+  pointer-events: auto
+  box-sizing: border-box
+  min-height: 64px
+  padding: 10px 8px 10px 12px
+  border-radius: 22px
+  background: var(--surface-raised)
+  color: var(--ink)
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 90%)
+  display: flex
+  align-items: center
+  gap: 10px
+  animation: toast-in var(--duration-fast) ease-out
+
+.badge
+  width: 36px
+  height: 36px
+  flex-shrink: 0
+  border-radius: 50%
+  display: flex
+  align-items: center
+  justify-content: center
+  color: var(--ink)
+  background: color-mix(in srgb, var(--ink) 12%, transparent)
+
+.toast--error .badge
+  color: #ff8f87
+  background: rgb(255 143 135 / 16%)
+
+.toast--offline .badge
+  color: var(--tag-yellow)
+  background: color-mix(in srgb, var(--tag-yellow) 16%, transparent)
+
+.body
+  flex-grow: 1
+  min-width: 0
+  display: flex
+  flex-direction: column
+  gap: 1px
+
+.title
+  font-size: 14px
+  line-height: 19px
+  font-weight: 700
+
+.text
+  font-size: 13px
+  line-height: 18px
+  font-weight: 500
+  color: #c9c9d1
+
+.action
+  height: var(--touch-min)
+  flex-shrink: 0
+  padding: 0 14px
+  border: none
+  border-radius: var(--radius-pill)
+  background: var(--ink)
+  color: var(--ground)
+  font-size: 13px
+  font-weight: 700
+  cursor: pointer
+  +states.lift-light
+
+.close
+  width: var(--touch-min)
+  height: var(--touch-min)
+  flex-shrink: 0
+  padding: 0
+  border: none
+  border-radius: 50%
+  background: none
+  color: var(--ink-muted)
+  display: flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  +states.veiled
+
+@keyframes toast-in
+  from
+    opacity: 0
+    transform: translateY(8px)

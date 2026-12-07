@@ -1,0 +1,99 @@
+@use 'states'
+
+:host
+  display: block
+
+// El borde en degradado es un marco de 1,5 px con el campo encima.
+.frame
+  padding: 1.5px
+  border-radius: var(--radius-pill)
+  background: linear-gradient(100deg, var(--field-blue) 0%, var(--field-peach) 35%, var(--field-coral) 65%, var(--field-lilac) 100%)
+  +states.transition
+
+  @media (hover: hover)
+    &:hover
+      box-shadow: 0 0 22px -6px rgb(255 154 139 / 55%)
+
+  &:focus-within
+    box-shadow: 0 0 30px -4px rgb(255 154 139 / 80%), 0 0 18px -6px rgb(127 212 255 / 70%)
+
+.field
+  box-sizing: border-box
+  min-height: var(--bar-button)
+  border-radius: var(--radius-pill)
+  background: var(--surface)
+  padding: 8px 6px 8px 8px
+  display: flex
+  align-items: center
+  gap: var(--space-4)
+
+textarea
+  flex-grow: 1
+  min-width: 0
+  height: 22px
+  margin: 0
+  padding: 0
+  border: none
+  outline: none
+  resize: none
+  background: none
+  color: var(--ink)
+  font-family: var(--font-sans)
+  font-size: 15px
+  line-height: 22px
+  font-weight: 500
+
+  &::placeholder
+    color: var(--ink-muted)
+
+  &:focus-visible
+    outline: none
+
+.send
+  width: 46px
+  height: 46px
+  flex-shrink: 0
+  padding: 0
+  border: none
+  border-radius: 50%
+  background: var(--ink)
+  color: var(--ground)
+  display: flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  +states.lift-light
+
+  &:disabled
+    opacity: 0.45
+    cursor: default
+
+// Varias líneas (móvil) o cuadro de escritorio: deja de ser píldora.
+:host(.prompt--expanded)
+  .frame, .field
+    border-radius: var(--radius-box)
+
+  .field
+    align-items: flex-end
+
+  .orb
+    align-self: flex-start
+
+:host(.prompt--box)
+  .frame
+    border-radius: 28px
+
+  .field
+    border-radius: 26.5px
+    padding: 14px 12px 12px 14px
+    gap: 14px
+
+  textarea
+    padding-top: 11px
+    font-size: 17px
+    line-height: 26px
+    height: auto
+
+  .send
+    width: 52px
+    height: 52px

@@ -1,0 +1,25 @@
+<dialog
+  #dialog
+  aria-labelledby="confirm-title"
+  aria-describedby="confirm-text"
+  closedby="any"
+  (close)="onClose()"
+>
+  @if (confirm.pending(); as request) {
+    <h2 id="confirm-title">{{ request.title }}</h2>
+    <p id="confirm-text">{{ request.text }}</p>
+    <div class="buttons">
+      <button appButton variant="round" class="cancel" autofocus (click)="confirm.answer(false)">
+        {{ request.cancelLabel ?? 'Cancelar' }}
+      </button>
+      <button
+        appButton
+        class="ok"
+        [class.ok--destructive]="request.destructive"
+        (click)="confirm.answer(true)"
+      >
+        {{ request.confirmLabel }}
+      </button>
+    </div>
+  }
+</dialog>

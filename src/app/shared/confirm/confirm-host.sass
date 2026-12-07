@@ -1,0 +1,56 @@
+dialog
+  box-sizing: border-box
+  width: min(420px, calc(100% - 24px))
+  max-width: none
+  margin: auto auto 12px
+  padding: 22px 16px 16px
+  border: 1px solid var(--line)
+  border-radius: 28px
+  background: var(--surface)
+  color: var(--ink)
+  box-shadow: 0 24px 50px -16px rgb(0 0 0 / 90%)
+
+  &::backdrop
+    background: rgb(0 0 0 / 60%)
+
+  // El foco va al botón «Cancelar»; el diálogo en sí no necesita contorno.
+  &:focus-visible
+    outline: none
+
+  @media (min-width: 720px)
+    margin: 200px auto auto
+
+h2
+  margin: 0
+  padding: 0 6px
+  font-size: 20px
+  line-height: 26px
+  font-weight: 700
+  letter-spacing: -0.02em
+
+p
+  margin: 8px 0 0
+  padding: 0 6px
+  font-size: 14px
+  line-height: 21px
+  font-weight: 500
+  color: var(--ink-muted)
+
+.buttons
+  margin-top: 20px
+  display: flex
+  gap: var(--space-2)
+
+  .cancel, .ok
+    flex: 1 1 0
+    width: auto
+    height: 52px
+    border-radius: var(--radius-pill)
+    font-size: 15px
+
+  .cancel
+    background: var(--surface-raised)
+
+  .ok--destructive
+    background: var(--swipe-remove)
+    color: #fff

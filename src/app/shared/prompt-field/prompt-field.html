@@ -1,0 +1,18 @@
+<div class="frame">
+  <div class="field">
+    <app-orb class="orb" [size]="variant() === 'box' ? 48 : 42" />
+    <textarea
+      #textarea
+      [rows]="rows()"
+      [placeholder]="placeholder()"
+      [attr.aria-label]="label()"
+      [value]="value()"
+      [disabled]="disabled()"
+      (input)="onInput(textarea.value)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+    <button type="button" class="send" aria-label="Enviar" [disabled]="!canSend()" (click)="send()">
+      <app-icon name="arrow_upward" />
+    </button>
+  </div>
+</div>
