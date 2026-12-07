@@ -1,0 +1,105 @@
+import { inject, Service } from '@angular/core';
+import { FirebaseServices } from '../firebase/firebase';
+import type { AiResponse } from '../recipes/recipe';
+import { classifyAiError, RecipeAiError } from './ai-errors';
+import { parseAiResponse } from './parse-response';
+import { type GenerationProgress, readProgress } from './progress';
+import {
+  type Answer,
+  buildPrompt,
+  type GenerationContext,
+  type RequestOptions,
+  SYSTEM_INSTRUCTION,
+} from './prompt';
+import { RESPONSE_SCHEMA } from './recipe-schema';
+
+/** Modelo por defecto; Remote Config («recipe_model») puede cambiarlo sin publicar. */
+export const DEFAULT_MODEL = 'gemini-3.8-flash';
+
+export interface GenerateRecipeCall {
+  request: string;
+  options: RequestOptions;
+  context: GenerationContext;
+  answers?: Answer[];
+  onProgress?: (progress: GenerationProgress) => void;
+  signal?: AbortSignal;
+}
+
+/**
+ * Único punto de acceso al modelo. Las pantallas no saben qué proveedor hay
+ * detrás: si cambia, solo cambia este archivo.
+ */
+@Service()
+export class RecipeAi {
+  private readonly app = inject(FirebaseServices).app;
+  private modelPromise?: Promise<import('firebase/ai').GenerativeModel>;
+
+  /**
+   * Pide una receta (o una pregunta) en streaming. Valida la respuesta y, si
+   * no cumple el esquema, reintenta una vez. Los errores llegan como RecipeAiError.
+   */
+  async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
+    const prompt = buildPrompt(call.request, call.options, call.context, call.answers);
+    try {
+      return await this.attempt(prompt, call);
+    } catch (error) {
+      const classified = classifyAiError(error);
+      if (classified.kind !== 'invalid' || call.signal?.aborted) throw classified;
+      try {
+        return await this.attempt(prompt, call);
+      } catch (retryError) {
+        throw classifyAiError(retryError);
+      }
+    }
+  }
+
+  private async attempt(prompt: string, call: GenerateRecipeCall): Promise<AiResponse> {
+    const model = await this.model();
+    const result = await model.generateContentStream(prompt, { signal: call.signal });
+    let text = '';
+    for await (const chunk of result.stream) {
+      text += chunk.text();
+      call.onProgress?.(readProgress(text));
+    }
+    if (call.signal?.aborted) throw new RecipeAiError('cancelled');
+    return parseAiResponse(text);
+  }
+
+  private model() {
+    this.modelPromise ??= (async () => {
+      // Carga diferida: el SDK de IA solo se descarga al pedir la primera receta.
+      const [{ getAI, getGenerativeModel, GoogleAIBackend }, modelName] = await Promise.all([
+        import('firebase/ai'),
+        this.modelName(),
+      ]);
+      const ai = getAI(this.app, { backend: new GoogleAIBackend() });
+      return getGenerativeModel(ai, {
+        model: modelName,
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseJsonSchema: RESPONSE_SCHEMA,
+          temperature: 0.9,
+        },
+      });
+    })().catch((error) => {
+      this.modelPromise = undefined;
+      throw error;
+    });
+    return this.modelPromise;
+  }
+
+  private async modelName(): Promise<string> {
+    try {
+      const { getRemoteConfig, fetchAndActivate, getValue } =
+        await import('firebase/remote-config');
+      const config = getRemoteConfig(this.app);
+      config.settings.minimumFetchIntervalMillis = 60 * 60 * 1000;
+      config.defaultConfig = { recipe_model: DEFAULT_MODEL };
+      await fetchAndActivate(config).catch(() => false);
+      return getValue(config, 'recipe_model').asString() || DEFAULT_MODEL;
+    } catch {
+      return DEFAULT_MODEL;
+    }
+  }
+}

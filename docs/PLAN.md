@@ -26,7 +26,7 @@ La IA no debe generar recetas usando *únicamente* lo que hay en la despensa, po
 | Plataformas | **Android** (TWA) y **Windows** (PWA instalada desde Edge o Chrome) | Un solo código web para las dos; ver «Plataformas evaluadas» abajo |
 | Frontend | Angular 22 (standalone, signals, zoneless), estilos en Sass | Requisito del proyecto |
 | Backend | Firebase (Auth, Firestore, Hosting, App Check) | Requisito del proyecto |
-| IA | Gemini mediante **Firebase AI Logic** | Sin backend propio para las claves, salida JSON estructurada, capa gratuita |
+| IA | Gemini mediante **Firebase AI Logic** (modelo por defecto `gemini-3.8-flash`, configurable con Remote Config) | Sin backend propio para las claves, salida JSON estructurada, capa gratuita |
 | Distribución web | PWA en Firebase Hosting; en Windows se instala como app de escritorio | Requisito del proyecto |
 | Android | **TWA con Bubblewrap**, compilada en GitHub Actions | Envuelve la PWA sin código nativo |
 | Alcance | **Uso personal, un único usuario** | Prioridad: coste cero y simplicidad |
@@ -190,7 +190,7 @@ Las imágenes las genera la IA. Como la mayoría de las recetas serán personali
 Notas técnicas:
 
 - Las imágenes hay que guardarlas. Cloud Storage para Firebase puede exigir el plan de pago Blaze; alternativa para seguir en el plan gratuito: guardar una versión comprimida (WebP, < 200 KB) en un documento de Firestore.
-- La generación de imágenes tiene su propia cuota y puede no estar incluida en la capa gratuita; verificarlo en la fase 1.
+- Según la documentación de Firebase (diciembre de 2026), todos los modelos de imagen de Gemini exigen el plan de pago Blaze. Generar imágenes obligará a activarlo en la fase 6, o a prescindir de ellas.
 
 ### 4.8 Modo cocina
 
@@ -299,7 +299,7 @@ Decisiones que salen del diseño:
 - **Imagen aparte.** La imagen va en un subdocumento (`media/image`) para que la cuadrícula de recetas no descargue las imágenes completas al listar y para no acercarse al límite de 1 MB por documento. En el documento de la receta solo queda una miniatura muy pequeña (`imageThumb`) para la cuadrícula. Si al final se usa Cloud Storage, el subdocumento se sustituye por una URL.
 - **Búsqueda en el cliente.** Con un solo usuario y recetas en caché, se filtra en memoria sobre `searchText` (título, cocina e ingredientes normalizados). No hace falta un servicio de búsqueda.
 - **Semana.** Cada hueco se identifica por fecha y comida, lo que permite navegar entre semanas. Al eliminar una receta hay que quitarla también de los planes.
-- **Receta sin guardar.** La receta recién generada vive en memoria hasta que se guarda. *(Ver pregunta abierta 2.)*
+- **Guardado automático.** La receta generada se guarda sola al terminar (decidido el 2026-12-07); lo que no guste se elimina.
 
 ### Respuesta de la IA
 
@@ -358,7 +358,7 @@ Notas sobre el orden:
 
 ## 9. Riesgos y puntos a verificar
 
-- **Imágenes.** Verificar si la generación de imágenes con Gemini y Cloud Storage están disponibles en el plan gratuito, y cuánto tarda y cuesta cada imagen.
+- **Imágenes.** Los modelos de imagen de Gemini exigen el plan Blaze (documentación de Firebase, diciembre de 2026). Antes de la fase 6 hay que decidir si se activa, con una alerta de presupuesto, y comprobar cuánto cuesta y tarda cada imagen.
 - **Compatibilidad con Angular 22.** AngularFire 21 no admite Angular 22 (comprobado el 2026-12-07): se usa directamente el SDK modular de Firebase envuelto en servicios propios.
 - **Cuotas de Gemini.** La capa gratuita tiene límites por minuto y por día; suficiente para uso personal, pero conviene manejar el error de cuota con un mensaje claro.
 - **Calidad del JSON.** Validar siempre la respuesta contra el esquema antes de guardarla y reintentar una vez si falla.
@@ -370,7 +370,7 @@ Notas sobre el orden:
 ## 10. Preguntas abiertas
 
 1. ¿Imagen para todas las recetas generadas, o solo para las que se guardan?
-2. ¿Cuándo se guarda una receta generada: automáticamente al terminar (todo queda en el historial y se elimina lo que no guste) o solo al pulsar guardar? Afecta al historial que ve la IA y a la cuota de imágenes.
+2. ~~¿Cuándo se guarda una receta generada?~~ Decidido: se guarda sola al terminar.
 3. ¿Se mantiene la función de preguntar a Simmer durante el modo cocina? Si se mantiene, falta diseñar la respuesta.
 4. ~~El botón «Continuar con Google» debe seguir las normas de marca de Google.~~ Hecho: lleva el logotipo oficial.
 5. Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.

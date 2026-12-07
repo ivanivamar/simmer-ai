@@ -91,19 +91,19 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 
 ## Fase 1 — Generación
 
-Antes de empezar, **[Iván]** decide la pregunta abierta 2 del plan: si una receta generada se guarda sola o al pulsar guardar.
+Decidido: la receta generada se guarda sola al terminar (pregunta abierta 2 del plan).
 
 ### Configuración
 
-1. **[Iván]** Activar Firebase AI Logic en la consola con el proveedor que funciona en el plan gratuito. **Verificar** los límites por minuto y por día del modelo elegido.
-2. **[Iván]** Crear en Remote Config el parámetro con el nombre del modelo (Claude indica el nombre); el código lleva también un valor por defecto.
-3. **[Iván]** Registrar la app en App Check con el proveedor web, **sin exigirlo** todavía. Para desarrollo local se usa un token de depuración que no se sube al repositorio. Se exigirá en la fase 8.
+1. **[Iván]** Activar Firebase AI Logic en la consola (menú **AI Logic → Empezar**) con el proveedor **Gemini Developer API**, que funciona en el plan gratuito. El modelo por defecto es `gemini-3.8-flash` (según la documentación de Firebase en diciembre de 2026, no exige facturación).
+2. Opcional, **[Iván]**: crear en Remote Config el parámetro `recipe_model` (texto) para cambiar de modelo sin publicar. Si no existe, se usa `gemini-3.8-flash`.
+3. App Check se registra en la fase 8, cuando se exija; hasta entonces no hace falta.
 
 ### Implementación
 
-4. Definir los tipos de receta y de pregunta a partir de la sección 6 del plan. Serán la única fuente para el esquema de la IA, Firestore y las pantallas.
-5. Escribir el esquema de salida y las instrucciones de sistema: español, sistema métrico, la despensa no restringe, ingredientes por paso, descripción para la imagen, y cuándo preguntar en lugar de generar (como mucho dos o tres preguntas). Probarlas primero con una decena de peticiones variadas antes de cablearlas en la app.
-6. Crear `RecipeAiService` con su interfaz propia y la implementación sobre AI Logic: respuesta en streaming, validación contra el esquema, un reintento si no valida, y traducción de los errores (cuota, red, respuesta inválida) a mensajes propios.
+4. ✓ Definir los tipos de receta y de pregunta a partir de la sección 6 del plan. Serán la única fuente para el esquema de la IA, Firestore y las pantallas.
+5. ✓ Escribir el esquema de salida y las instrucciones de sistema: español, sistema métrico, la despensa no restringe, ingredientes por paso, descripción para la imagen, y cuándo preguntar en lugar de generar (como mucho dos o tres preguntas). Las pruebas con peticiones reales se hacen desde la app, porque el entorno de Claude no llega a la API de Gemini.
+6. ✓ Crear `RecipeAi` con su interfaz propia y la implementación sobre AI Logic: respuesta en streaming, validación contra el esquema, un reintento si no valida, y traducción de los errores (cuota, red, respuesta inválida) a mensajes propios.
 7. Modelar el flujo como estados: en reposo, preguntando, generando, terminado y error, con cancelación. Las pantallas solo reflejan ese estado.
 8. Construir las pantallas en el orden del flujo: envío desde el campo de petición, **Generando** (la lista de progreso avanza según llegan el título, los ingredientes y los pasos), **Simmer pregunta** y **Receta generada**.
 9. Conectar los chips de preferencia y de sugerencia del inicio con los parámetros de la petición.
