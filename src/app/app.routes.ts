@@ -1,7 +1,20 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { ownerGuard, signedOutGuard } from './core/auth/auth-guards';
 
+/** Rutas solo para desarrollo; no existen en la versión publicada. */
+const devRoutes: Routes = isDevMode()
+  ? [
+      {
+        path: 'dev/componentes',
+        title: 'Componentes · Simmer AI',
+        loadComponent: () => import('./features/dev/catalog-page').then((m) => m.CatalogPage),
+      },
+    ]
+  : [];
+
 export const routes: Routes = [
+  ...devRoutes,
   {
     path: 'entrar',
     title: 'Entrar · Simmer AI',

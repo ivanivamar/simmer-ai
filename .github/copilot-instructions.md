@@ -30,9 +30,10 @@ src/app/
 ## Diseño
 
 - El diseño se llama «Orbe»: solo modo oscuro, casi monocromo, con el color reservado para la IA. La referencia es el sistema de diseño «Simmer AI» y el lienzo «Simmer AI — Pantallas»; ante cualquier duda, manda el sistema de diseño.
-- Usa siempre las variables CSS de los tokens, nunca colores, radios ni tamaños sueltos.
+- Usa siempre las variables CSS de los tokens (`src/styles/_tokens.sass`), nunca colores, radios ni tamaños sueltos. Para el texto, los mixins de `src/styles/_type.sass` (`@use 'type'` y `+type.body`); para hover y pulsado, los de `_states.sass`.
+- Antes de crear un componente, mira los de `src/app/shared/` y el catálogo en `/dev/componentes` (solo en desarrollo). Botones y chips son componentes de atributo sobre el elemento nativo: `<button appButton variant="round" aria-label="…">`.
 - Componentes propios con Sass. No uses Angular Material; Angular CDK solo para comportamiento (superposiciones, foco, accesibilidad).
-- Iconos de Material Symbols redondeados, sin relleno, a través del componente de icono del proyecto. Manrope y los iconos se sirven desde la app, no desde Google Fonts.
+- Iconos de Material Symbols redondeados, sin relleno, con `<app-icon name="…" />`. Para usar uno nuevo, añádelo a `scripts/build-icons.mjs` y ejecuta `npm run icons`. Manrope y los iconos se sirven desde la app, no desde Google Fonts.
 - Ningún estado de hover o de pulsado cambia el color ni el brillo del texto.
 
 ## Antes de dar por terminado un cambio

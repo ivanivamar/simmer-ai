@@ -1,0 +1,74 @@
+<main class="catalog">
+  <h1>Componentes base</h1>
+
+  <section>
+    <h2>Botones sobre fondo oscuro</h2>
+    <div class="row">
+      <button appButton>Cocinar</button>
+      <button appButton size="lg">Guardar receta</button>
+      <button appButton variant="round" aria-label="Buscar"><app-icon name="search" /></button>
+      <button appButton variant="round" aria-label="Más opciones">
+        <app-icon name="more_horiz" />
+      </button>
+      <button appButton variant="text">Ver las 6</button>
+      <button appButton disabled>Desactivado</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Botones dentro del panel claro</h2>
+    <div class="row">
+      <button appButton variant="primary-ink">Siguiente paso</button>
+      <button appButton variant="soft">Decide tú</button>
+      <button appButton variant="text">Deshacer</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Chips</h2>
+    <div class="row">
+      @for (chip of chips; track chip) {
+        <button appChip [selected]="selected() === chip" (click)="selected.set(chip)">
+          {{ chip }}
+        </button>
+      }
+    </div>
+    <div class="row surface">
+      <button appChip raised>Sobre una superficie</button>
+      <button appChip raised [selected]="true">Elegida</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Etiquetas</h2>
+    <div class="row">
+      @for (color of tagColors; track color) {
+        <app-tag [color]="color">{{ color }}</app-tag>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Orbe</h2>
+    <div class="row orbs">
+      <app-orb [size]="26" />
+      <app-orb [size]="42" />
+      <app-orb [size]="58" />
+      <app-orb [size]="104" [glow]="true" />
+      <app-orb [size]="104" [working]="true" />
+    </div>
+  </section>
+
+  <section>
+    <h2>Iconos</h2>
+    <div class="icons">
+      @for (icon of icons; track icon) {
+        <figure>
+          <app-icon [name]="icon" [size]="24" />
+          <app-icon [name]="icon" [size]="24" [filled]="true" />
+          <figcaption>{{ icon }}</figcaption>
+        </figure>
+      }
+    </div>
+  </section>
+</main>

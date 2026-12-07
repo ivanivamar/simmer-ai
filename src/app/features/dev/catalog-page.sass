@@ -1,0 +1,59 @@
+@use 'type'
+
+.catalog
+  max-width: var(--content-max)
+  margin: 0 auto
+  padding: 32px var(--space-5) 64px
+
+h1
+  +type.greeting
+  margin: 0 0 24px
+
+h2
+  +type.section
+  margin: 0 0 var(--space-4)
+
+section
+  margin-bottom: 32px
+
+.panel
+  padding: var(--space-6)
+  border-radius: var(--radius-panel)
+  background: var(--panel)
+  color: var(--panel-ink)
+
+.row
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: var(--space-2)
+
+.surface
+  margin-top: var(--space-4)
+  padding: var(--space-4)
+  border-radius: var(--radius-card)
+  background: var(--surface)
+
+.orbs
+  gap: 24px
+
+.icons
+  display: grid
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr))
+  gap: var(--space-2)
+
+figure
+  margin: 0
+  padding: var(--space-4) var(--space-2)
+  border-radius: var(--radius-row)
+  background: var(--surface)
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  gap: var(--space-2)
+
+figcaption
+  +type.label
+  width: 100%
+  text-align: center
+  color: var(--ink-muted)

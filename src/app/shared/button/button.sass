@@ -1,0 +1,68 @@
+@use 'type'
+@use 'states'
+
+:host
+  box-sizing: border-box
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: var(--space-2)
+  min-height: var(--touch-min)
+  margin: 0
+  padding: 0 22px
+  border: none
+  border-radius: var(--radius-pill)
+  background: none
+  font-family: var(--font-sans)
+  font-size: 15px
+  font-weight: 700
+  line-height: 1
+  text-decoration: none
+  cursor: pointer
+  -webkit-tap-highlight-color: transparent
+
+  &:disabled
+    opacity: 0.5
+    cursor: not-allowed
+
+:host(.btn--lg)
+  +type.button
+  height: var(--bar-button)
+  padding: 0 28px
+
+:host(.btn--primary)
+  height: 52px
+  background: var(--ink)
+  color: var(--ground)
+  +states.lift-light
+
+:host(.btn--primary.btn--lg)
+  height: var(--bar-button)
+
+:host(.btn--primary-ink)
+  height: 52px
+  background: var(--panel-ink)
+  color: var(--panel)
+  +states.lift-ink
+
+:host(.btn--round)
+  width: var(--control)
+  height: var(--control)
+  padding: 0
+  border-radius: 50%
+  background: var(--surface)
+  color: var(--ink)
+  +states.veiled(0.94)
+
+:host(.btn--soft)
+  height: var(--touch-min)
+  padding: 0 18px
+  background: var(--panel-soft)
+  color: var(--panel-ink)
+  +states.veiled
+
+:host(.btn--text)
+  padding: 0 6px
+  border-radius: var(--radius-row)
+  color: inherit
+  +states.veiled
