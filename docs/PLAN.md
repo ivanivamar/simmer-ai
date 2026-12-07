@@ -359,7 +359,7 @@ Notas sobre el orden:
 ## 9. Riesgos y puntos a verificar
 
 - **Imágenes.** Verificar si la generación de imágenes con Gemini y Cloud Storage están disponibles en el plan gratuito, y cuánto tarda y cuesta cada imagen.
-- **Compatibilidad con Angular 22.** Comprobar que AngularFire soporta Angular 22 al iniciar; si no, usar directamente el SDK modular de Firebase envuelto en servicios propios.
+- **Compatibilidad con Angular 22.** AngularFire 21 no admite Angular 22 (comprobado el 2026-12-07): se usa directamente el SDK modular de Firebase envuelto en servicios propios.
 - **Cuotas de Gemini.** La capa gratuita tiene límites por minuto y por día; suficiente para uso personal, pero conviene manejar el error de cuota con un mensaje claro.
 - **Calidad del JSON.** Validar siempre la respuesta contra el esquema antes de guardarla y reintentar una vez si falla.
 - **Tamaño del contexto.** Enviar resúmenes del historial, no recetas completas, para controlar coste y latencia.

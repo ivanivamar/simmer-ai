@@ -43,15 +43,15 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 
 6. **[Iván]** Confirmar en la consola que el proyecto está en el plan gratuito (Spark), que Authentication tiene activo el proveedor de Google y que entre los dominios autorizados están `localhost` y el dominio de Hosting.
 7. **[Iván]** Registrar una app web en el proyecto y pasar a Claude su configuración. Esa configuración es pública por diseño: lo que protege los datos son las reglas y App Check.
-8. Completar `firebase.json`: redirección de todas las rutas a `index.html` en Hosting y emuladores de Auth y Firestore para desarrollar en local.
-9. Escribir las reglas: denegar todo por defecto y permitir leer y escribir solo bajo `users/{uid}` cuando el usuario sea ese `uid` y además sea el propietario. Con tests de reglas sobre el emulador.
+8. ✓ Completar `firebase.json`: redirección de todas las rutas a `index.html` en Hosting y emuladores de Auth y Firestore para desarrollar en local.
+9. ✓ Escribir las reglas: denegar todo por defecto y permitir leer y escribir solo bajo `users/{uid}` cuando el usuario sea ese `uid` y además sea el propietario. Con tests de reglas sobre el emulador (`npm run test:rules`, necesita Java). Hasta el paso 10 el UID del propietario es un marcador, así que nadie puede entrar.
 10. **[Iván]** Iniciar sesión una vez (paso 14) y pasar a Claude el UID que aparece en la consola de Authentication, para fijarlo en las reglas.
 
 **Comprobación:** los tests de reglas pasan: el propietario lee y escribe en su rama y cualquier otra cuenta recibe permiso denegado.
 
 ### C. Conexión de la app con Firebase
 
-11. **Verificar** si AngularFire es compatible con Angular 22. Si no lo es, usar el SDK modular de Firebase envuelto en servicios propios.
+11. ✓ AngularFire 21 no admite Angular 22 ni TypeScript 6 (comprobado el 2026-12-07), así que se usa el SDK modular de Firebase envuelto en servicios propios.
 12. Inicializar Firebase al arrancar la app y activar la caché persistente de Firestore con soporte para varias pestañas.
 13. Crear el servicio de autenticación con el estado de sesión como señal, y una guarda que redirija a Entrar si no hay sesión.
 14. Construir la pantalla **Entrar** con inicio de sesión por ventana emergente. El botón sigue las normas de marca de Google. Se comprobará otra vez dentro de la TWA en la fase 7.
