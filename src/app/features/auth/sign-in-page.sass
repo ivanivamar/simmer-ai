@@ -1,0 +1,167 @@
+// Pantalla «Entrar» del lienzo (Orbe-Entrar y Orbe-Entrar-Escritorio).
+:host
+  display: block
+
+.page
+  min-height: 100dvh
+  box-sizing: border-box
+  padding: 0 24px 28px
+  display: flex
+  justify-content: center
+  text-align: center
+  background: radial-gradient(90% 46% at 50% 30%, rgb(240 84 106 / 30%) 0%, rgb(91 42 134 / 24%) 45%, rgb(11 11 13 / 0%) 100%), var(--ground)
+
+.content
+  width: 100%
+  max-width: 380px
+  display: flex
+  flex-direction: column
+  align-items: center
+
+.orb
+  margin-top: 150px
+  width: 168px
+  height: 168px
+  flex-shrink: 0
+  border-radius: 50%
+  background: radial-gradient(circle at 30% 26%, rgb(255 255 255 / 50%) 0%, rgb(255 255 255 / 0%) 18%), radial-gradient(circle at 50% 50%, rgb(11 11 13 / 0%) 52%, rgb(11 11 13 / 85%) 100%), radial-gradient(90% 90% at 0% 30%, var(--orb-night) 0%, var(--orb-wine) 18%, var(--orb-red) 34%, var(--orb-amber) 46%, var(--ink) 56%, var(--orb-blue) 63%, var(--ground) 73%, var(--ground) 100%)
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%), 0 0 70px 0 rgb(255 154 77 / 50%)
+
+.brand
+  margin: 36px 0 0
+  font-weight: 800
+  font-size: 17px
+  letter-spacing: -0.02em
+  color: #c9c9d1
+
+h1
+  margin: 8px 0 0
+  font-weight: 600
+  font-size: 36px
+  line-height: 40px
+  letter-spacing: -0.035em
+
+.lead
+  margin: 12px 0 0
+  max-width: 300px
+  font-size: 15px
+  line-height: 22px
+  font-weight: 500
+  color: var(--ink-muted)
+
+.notice
+  margin-top: 28px
+  align-self: stretch
+  box-sizing: border-box
+  padding: 16px
+  border-radius: 22px
+  background: var(--surface)
+  border: 1px solid var(--line)
+  text-align: left
+
+  h2
+    margin: 0
+    font-size: 15px
+    font-weight: 700
+
+  p
+    margin: 6px 0 0
+    font-size: 14px
+    line-height: 20px
+    color: var(--ink-muted)
+    overflow-wrap: anywhere
+
+.uid
+  display: block
+  margin-top: 10px
+  padding: 10px 12px
+  border-radius: 12px
+  background: var(--ground)
+  font-size: 13px
+  user-select: all
+  overflow-wrap: anywhere
+
+.link
+  margin-top: 10px
+  min-height: 44px
+  padding: 0
+  border: none
+  background: none
+  color: var(--ink)
+  font: inherit
+  font-size: 14px
+  font-weight: 700
+  text-decoration: underline
+  text-underline-offset: 3px
+  cursor: pointer
+
+.error
+  margin: 20px 0 0
+  font-size: 14px
+  line-height: 20px
+  color: #ff8f87
+
+.primary
+  margin-top: auto
+  align-self: stretch
+  height: 58px
+  border: none
+  border-radius: 999px
+  background: var(--ink)
+  color: var(--ground)
+  font: inherit
+  font-size: 16px
+  font-weight: 700
+  cursor: pointer
+  transition: transform 0.16s ease, box-shadow 0.16s ease
+
+  &:hover:not(:disabled)
+    transform: translateY(-1px)
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 16%), 0 10px 24px -10px rgb(255 255 255 / 50%)
+
+  &:active:not(:disabled)
+    transform: scale(0.97)
+    box-shadow: inset 0 0 0 999px color-mix(in srgb, currentcolor 14%, transparent)
+
+  &:focus-visible
+    outline: 2px solid var(--field-peach)
+    outline-offset: 3px
+
+  &:disabled
+    opacity: 0.6
+    cursor: progress
+
+.note
+  margin: 14px 0 0
+  font-size: 12px
+  line-height: 18px
+  font-weight: 500
+  color: var(--ink-muted)
+
+@media (min-width: 720px)
+  .page
+    align-items: center
+    padding: 24px 16px
+    background: radial-gradient(46% 420px at 50% 34%, rgb(240 84 106 / 30%) 0%, rgb(91 42 134 / 24%) 45%, rgb(11 11 13 / 0%) 100%), var(--ground)
+
+  .content
+    max-width: 560px
+
+  .orb
+    margin-top: 0
+    width: 190px
+    height: 190px
+
+  h1
+    font-size: 48px
+    line-height: 54px
+
+  .primary
+    margin-top: 40px
+    align-self: center
+    width: 100%
+    max-width: 380px
+
+@media (prefers-reduced-motion: reduce)
+  .primary
+    transition: none

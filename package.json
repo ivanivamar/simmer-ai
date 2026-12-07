@@ -8,8 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "lint": "ng lint",
-    "format": "prettier --write \"{src,tests}/**/*.{ts,html}\" vitest.rules.config.ts \"*.json\" .prettierrc eslint.config.js && sass-formatter --write src/styles.sass",
-    "format:check": "prettier --check \"{src,tests}/**/*.{ts,html}\" vitest.rules.config.ts \"*.json\" .prettierrc eslint.config.js && sass-formatter --check src/styles.sass",
+    "format": "prettier --write \"{src,tests}/**/*.{ts,html}\" vitest.rules.config.ts \"*.json\" .prettierrc eslint.config.js scripts/*.mjs && node scripts/format-sass.mjs",
+    "format:check": "prettier --check \"{src,tests}/**/*.{ts,html}\" vitest.rules.config.ts \"*.json\" .prettierrc eslint.config.js scripts/*.mjs && node scripts/format-sass.mjs --check",
     "test:rules": "firebase emulators:exec --only firestore --project demo-simmer-ai \"vitest run --config vitest.rules.config.ts\"",
     "emulators": "firebase emulators:start --project demo-simmer-ai"
   },

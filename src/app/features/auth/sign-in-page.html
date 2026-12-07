@@ -1,0 +1,34 @@
+<main class="page">
+  <div class="content">
+    <div class="orb" aria-hidden="true"></div>
+    <p class="brand">Simmer</p>
+    <h1>Recetas a tu medida</h1>
+    <p class="lead">Con lo que tienes en casa y lo que te apetece hoy.</p>
+
+    @if (blockedUser(); as user) {
+      <section class="notice" role="alert">
+        @if (ownerPending) {
+          <h2>Falta configurar la cuenta propietaria</h2>
+          <p>
+            Has entrado como {{ user.email }}. Para darle acceso, este UID tiene que ir en el código
+            y en las reglas de Firestore:
+          </p>
+          <code class="uid">{{ user.uid }}</code>
+        } @else {
+          <h2>Esta cuenta no tiene acceso</h2>
+          <p>{{ user.email }} no es la cuenta de Simmer AI.</p>
+        }
+        <button type="button" class="link" (click)="signOut()">Cerrar sesión</button>
+      </section>
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <button type="button" class="primary" [disabled]="busy()" (click)="signIn()">
+      {{ blockedUser() ? 'Usar otra cuenta de Google' : 'Continuar con Google' }}
+    </button>
+    <p class="note">Tus recetas, tu despensa y tu semana se guardan en tu cuenta.</p>
+  </div>
+</main>
