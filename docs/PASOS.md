@@ -34,7 +34,7 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 1. ✓ Proyecto creado con Angular 22: componentes standalone, sin zone.js, con enrutado y sin renderizado en servidor.
 2. ✓ Estructura `features/` con una ruta de carga diferida por sección (`/recetas`, `/despensa`, `/despensa/compra`, `/semana`) en lugar de la página de ejemplo. Las carpetas `core/` y `shared/` se crean con su primer archivo.
 3. ✓ Lint, formato y tests: `npm run lint`, `npm run format` y `npm test`. Para comprobar el formato sin cambiar archivos, `npm run format:check`.
-4. Reescribir `.github/copilot-instructions.md` con las convenciones del proyecto, para que cualquier asistente que se use en el repositorio siga las mismas.
+4. ✓ `.github/copilot-instructions.md` con las convenciones del proyecto, para que cualquier asistente que se use en el repositorio siga las mismas.
 5. **[Iván]** Proteger la rama `main` en GitHub para que solo entre código por pull request.
 
 **Comprobación:** el proyecto arranca en local y lint, formato, tests y build pasan sin errores.
