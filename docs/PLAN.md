@@ -1,6 +1,6 @@
 # Simmer AI — Plan del proyecto
 
-> Estado: diseño completo, listo para empezar la implementación · Última actualización: 2026-11-12
+> Estado: diseño completo; proyecto Angular creado, empezando la fase 0 · Última actualización: 2026-12-07
 
 ## 1. Visión
 
@@ -23,10 +23,11 @@ La IA no debe generar recetas usando *únicamente* lo que hay en la despensa, po
 
 | Tema | Decisión | Motivo |
 |---|---|---|
-| Frontend | Angular 22 (standalone, signals, zoneless) | Requisito del proyecto |
+| Plataformas | **Android** (TWA) y **Windows** (PWA instalada desde Edge o Chrome) | Un solo código web para las dos; ver «Plataformas evaluadas» abajo |
+| Frontend | Angular 22 (standalone, signals, zoneless), estilos en Sass | Requisito del proyecto |
 | Backend | Firebase (Auth, Firestore, Hosting, App Check) | Requisito del proyecto |
 | IA | Gemini mediante **Firebase AI Logic** | Sin backend propio para las claves, salida JSON estructurada, capa gratuita |
-| Distribución web | PWA en Firebase Hosting | Requisito del proyecto |
+| Distribución web | PWA en Firebase Hosting; en Windows se instala como app de escritorio | Requisito del proyecto |
 | Android | **TWA con Bubblewrap**, compilada en GitHub Actions | Envuelve la PWA sin código nativo |
 | Alcance | **Uso personal, un único usuario** | Prioridad: coste cero y simplicidad |
 | Funciones extra | Lista de la compra, planificador semanal, preferencias rápidas | Ver sección 4 |
@@ -39,9 +40,23 @@ La IA no debe generar recetas usando *únicamente* lo que hay en la despensa, po
 | Icono de la app | El orbe sobre el fondo oscuro de la app | Es la identidad de la IA en todo el diseño |
 | Estructura | Tres pestañas (Recetas, Despensa, Semana), búsqueda y menú de usuario arriba, campo de petición a la IA siempre visible | Ver sección 5 |
 
+### Plataformas evaluadas (2026-12-07)
+
+Se valoró pasar a Flutter con apps nativas para Android y Windows, y se descartó. En Flutter para Windows, Firebase está en beta y «no está pensado para producción», y no existen AI Logic, Cloud Functions, App Check ni Remote Config. Eso obligaba a montar Cloud Functions en el plan de pago y a programar a mano el inicio de sesión con Google en Windows. Con la web, Firebase está completo y es estable, y en Windows la PWA instalada se abre en su propia ventana, aparece en el menú Inicio y se actualiza sola.
+
+También se valoraron React o Svelte, Supabase, otro proveedor de IA, Electron o Tauri para Windows y otros frameworks nativos. Ninguno mejora este caso. La única alternativa que queda abierta es **Capacitor en lugar de la TWA** para Android, si hiciera falta algo nativo (por ejemplo, que el temporizador avise con el móvil bloqueado). Usa el mismo código Angular, así que se puede cambiar más adelante sin rehacer la app.
+
 ### Reparto del trabajo
 
-La implementación y el desarrollo los hace Iván. Claude se usa solo para tres cosas: mantener este plan, diseñar las pantallas en el lienzo de diseño, y dar indicaciones cuando una funcionalidad se complique. Claude no escribe el código de la aplicación; cuando se le consulte, explica el enfoque y los pasos, sin entregar la implementación hecha.
+**Claude implementa la aplicación completa:** el código de Angular, las reglas de seguridad, los tests, los workflows de GitHub Actions y la configuración del proyecto Android. También mantiene este plan, la guía de pasos y el diseño.
+
+**Iván hace lo que necesita su cuenta o sus dispositivos:** acciones en las consolas de Firebase y Google Cloud, generar el keystore de Android y guardar los secretos en GitHub, probar en el móvil y en el PC, revisar los cambios y tomar las decisiones abiertas.
+
+Forma de trabajo:
+
+- El código vive en el repositorio `ivanivamar/simmer-ai` y en la carpeta del proyecto en el PC de Iván.
+- Cada paso de la guía es un cambio pequeño, con sus tests, que Iván revisa y prueba antes de seguir.
+- Claude puede ejecutar la app en su entorno, probarla en un navegador y compararla con las maquetas. Lo que depende del dispositivo (instalar la PWA en Windows, la TWA en Android, el inicio de sesión real) lo comprueba Iván.
 
 Consecuencias del alcance personal: no hace falta Play Store (el APK se instala desde GitHub Releases), ni cuotas por usuario, ni monetización, ni textos legales. El acceso se limita a una sola cuenta mediante las reglas de seguridad.
 
@@ -56,8 +71,11 @@ Consecuencias del alcance personal: no hace falta Play Store (el APK se instala 
 └───────────▲──────────────┘      │  · App Check                  │
             │                     │  · Remote Config (modelo IA)  │
 ┌───────────┴──────────────┐      └───────────────────────────────┘
-│  APK Android (TWA)       │
+│  Android: APK (TWA)      │
 │  Bubblewrap + GH Actions │
+├──────────────────────────┤
+│  Windows: PWA instalada  │
+│  desde Edge o Chrome     │
 └──────────────────────────┘
 ```
 
@@ -190,7 +208,7 @@ Notas técnicas:
 
 ### Fuera de alcance (por ahora)
 
-Reconocimiento de despensa por foto, dietas y alergias, uso multiusuario, publicación en Play Store, notificaciones push, otros idiomas, unidades imperiales, cantidades y caducidades en la despensa.
+App nativa de escritorio, iOS, reconocimiento de despensa por foto, dietas y alergias, uso multiusuario, publicación en Play Store, notificaciones push, otros idiomas, unidades imperiales, cantidades y caducidades en la despensa.
 
 ## 5. Diseño
 
@@ -297,11 +315,16 @@ La asignación de categoría a un ingrediente de la despensa es una llamada apar
 
 **Reglas de seguridad:** lectura y escritura solo si `request.auth.uid` coincide con el `{uid}` de la ruta y además es el UID del propietario (lista blanca de una sola cuenta). Cualquier otra cuenta de Google que inicie sesión no puede leer ni escribir nada.
 
-## 7. Android: TWA y GitHub Actions
+## 7. Android, Windows y GitHub Actions
 
 - **Bubblewrap** genera el proyecto Android a partir del `manifest.webmanifest` de la PWA desplegada.
 - **Digital Asset Links:** `/.well-known/assetlinks.json` servido desde Firebase Hosting con la huella SHA-256 del keystore de firma; sin él, la app se abre con barra de navegador.
 - **Firma:** keystore propio guardado en GitHub Secrets (base64 + contraseñas). Hay que conservar una copia de seguridad: si se pierde, las actualizaciones obligan a desinstalar.
+
+### Windows
+
+- La app se instala desde Edge o Chrome con «Instalar Simmer AI». Queda en el menú Inicio y en la barra de tareas, se abre en su propia ventana y se actualiza sola al publicar una versión nueva.
+- La disposición de escritorio de las maquetas se usa por el ancho de la ventana, no por el sistema: una ventana estrecha usa la disposición móvil.
 
 ### Flujos de trabajo
 
@@ -342,6 +365,7 @@ Notas sobre el orden:
 - **Tamaño del contexto.** Enviar resúmenes del historial, no recetas completas, para controlar coste y latencia.
 - **App Check en TWA.** La TWA ejecuta la web en Chrome, por lo que se usa el proveedor web (reCAPTCHA Enterprise), no Play Integrity.
 - **Clave de firma Android.** Copia de seguridad fuera de GitHub.
+- **Temporizador en segundo plano.** En una PWA o TWA, el temporizador del modo cocina no puede avisar con fiabilidad si la app pasa a segundo plano o se bloquea el móvil. Se calcula desde la hora de inicio para que al volver sea correcto; si hace falta el aviso, la salida es Capacitor (sección 2).
 
 ## 10. Preguntas abiertas
 
@@ -352,3 +376,4 @@ Notas sobre el orden:
 5. Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.
 6. Almacenamiento de imágenes: subdocumento de Firestore o Cloud Storage, según lo que se verifique en la sección 9.
 7. Cómo se genera el menú semanal: recetas completas de una vez, o primero títulos y la receta completa al confirmar cada hueco.
+8. Identificador del paquete de Android (antes de la fase 7).

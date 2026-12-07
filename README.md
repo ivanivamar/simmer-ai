@@ -14,6 +14,10 @@ Aplicación personal de generación de recetas de cocina con IA. Las recetas se 
 
 La aplicación es de uso personal, solo en español y con unidades métricas.
 
+## Plataformas
+
+Una sola app web, hecha con Angular, que se usa en **Android** (como app instalada mediante TWA) y en **Windows** (como PWA instalada desde Edge o Chrome).
+
 ## Stack
 
 | Capa | Tecnología |
@@ -23,13 +27,14 @@ La aplicación es de uso personal, solo en español y con unidades métricas.
 | IA | Gemini mediante Firebase AI Logic |
 | Imágenes | Generadas por IA |
 | Android | TWA con Bubblewrap |
+| Windows | PWA instalada |
 | CI/CD | GitHub Actions (CI, despliegue web, build del APK) |
 
 ## Hoja de ruta
 
 | Fase | Contenido |
 |---|---|
-| 0 | Base: proyecto Angular + Firebase, login, PWA, CI, despliegue y componentes base del diseño |
+| 0 | Base: Firebase, login, PWA, CI, despliegue y componentes base del diseño |
 | 1 | Generación de recetas: petición, preguntas de la IA, progreso y receta |
 | 2 | Recetas guardadas: inicio, búsqueda, favoritas, valoración y eliminar |
 | 3 | Cambios sobre una receta, con marcas y deshacer |
@@ -37,10 +42,10 @@ La aplicación es de uso personal, solo en español y con unidades métricas.
 | 5 | Planificador semanal |
 | 6 | Modo cocina e imágenes generadas por IA |
 | 7 | APK de Android con GitHub Actions |
-| 8 | Pulido: offline, App Check, accesibilidad |
+| 8 | Pulido: sin conexión, App Check, accesibilidad |
 
 El plan completo, con arquitectura, modelo de datos y riesgos, está en [docs/PLAN.md](docs/PLAN.md). Los pasos de configuración e implementación, en orden y con sus comprobaciones, están en [docs/PASOS.md](docs/PASOS.md).
 
 ## Estado
 
-Plan y diseño terminados. Todavía no hay código.
+Plan y diseño terminados; proyecto Angular creado y fase 0 en marcha. La implementación la hace Claude; ver «Reparto del trabajo» en el plan.
