@@ -1,0 +1,247 @@
+@use 'type'
+@use 'states'
+
+// Móvil: hoja desde abajo. Escritorio: panel bajo el botón de usuario.
+dialog
+  box-sizing: border-box
+  position: fixed
+  inset: 96px 0 0
+  width: 100%
+  max-width: none
+  height: auto
+  max-height: none
+  margin: 0
+  padding: 10px var(--space-5) 14px
+  border: none
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0
+  background: var(--surface)
+  color: var(--ink)
+  overflow-y: auto
+  flex-direction: column
+  gap: var(--space-5)
+
+  &[open]
+    display: flex
+
+  &::backdrop
+    background: rgb(0 0 0 / 62%)
+
+  &:focus-visible
+    outline: none
+
+  @media (min-width: 720px)
+    inset: 70px 24px auto auto
+    width: 400px
+    max-width: calc(100% - 32px)
+    max-height: calc(100dvh - 90px)
+    padding: 18px var(--space-5) 8px
+    border: 1px solid var(--line)
+    border-radius: 28px
+    box-shadow: 0 30px 70px -20px rgb(0 0 0 / 90%)
+
+    &::backdrop
+      background: rgb(0 0 0 / 35%)
+
+.handle
+  align-self: center
+  width: 40px
+  height: 4px
+  border-radius: var(--radius-pill)
+  background: #5b5b66
+
+  @media (min-width: 720px)
+    display: none
+
+.account
+  display: flex
+  align-items: center
+  gap: 14px
+
+.avatar
+  width: 56px
+  height: 56px
+  flex-shrink: 0
+  border-radius: 50%
+  background: var(--surface-raised)
+  display: flex
+  align-items: center
+  justify-content: center
+  font-size: 22px
+  font-weight: 700
+
+.who
+  flex-grow: 1
+  min-width: 0
+  display: flex
+  flex-direction: column
+  gap: 1px
+
+.name
+  font-size: 20px
+  line-height: 26px
+  font-weight: 700
+  letter-spacing: -0.02em
+
+.via
+  +type.label
+  color: var(--ink-muted)
+
+.close
+  width: var(--touch-min)
+  height: var(--touch-min)
+  background: var(--surface-raised)
+
+.intro
+  padding: 4px 4px 0
+  display: flex
+  flex-direction: column
+  gap: 3px
+
+  h2
+    margin: 0
+    font-size: 17px
+    font-weight: 700
+
+  p
+    margin: 0
+    font-size: 13px
+    line-height: 18px
+    font-weight: 500
+    color: var(--ink-muted)
+
+section
+  display: flex
+  flex-direction: column
+  gap: var(--space-2)
+
+h3
+  margin: 0
+  padding: 0 4px
+  font-size: 13px
+  font-weight: 600
+  color: var(--ink-muted)
+
+.chips
+  display: flex
+  flex-wrap: wrap
+  gap: 6px
+
+.other
+  box-sizing: border-box
+  height: var(--touch-min)
+  padding: 0 14px 0 10px
+  border: 1.5px dashed #5b5b66
+  border-radius: var(--radius-pill)
+  background: none
+  color: var(--ink)
+  display: inline-flex
+  align-items: center
+  gap: 6px
+  font-size: 14px
+  font-weight: 700
+  cursor: pointer
+  +states.veiled
+
+.new-cuisine
+  display: flex
+  align-items: center
+  gap: 6px
+
+  input
+    box-sizing: border-box
+    width: 170px
+    height: var(--touch-min)
+    padding: 0 16px
+    border: 1.5px solid #5b5b66
+    border-radius: var(--radius-pill)
+    background: var(--ground)
+    color: var(--ink)
+    font-size: 14px
+    font-weight: 600
+
+    &:focus-visible
+      outline: none
+      border-color: var(--field-peach)
+
+  button
+    width: var(--touch-min)
+    height: var(--touch-min)
+
+.segmented
+  padding: 4px
+  border-radius: var(--radius-pill)
+  background: var(--ground)
+  display: flex
+  gap: 4px
+
+  button
+    flex: 1 1 0
+    min-width: 0
+    height: var(--touch-min)
+    padding: 0 4px
+    border: none
+    border-radius: var(--radius-pill)
+    background: transparent
+    color: var(--ink-muted)
+    font-size: 13px
+    font-weight: 700
+    cursor: pointer
+    +states.veiled
+
+    &[aria-pressed='true']
+      background: var(--ink)
+      color: var(--ground)
+
+.servings
+  display: flex
+  align-items: center
+  justify-content: space-between
+  padding-left: 4px
+  font-size: 15px
+  font-weight: 600
+
+.stepper
+  display: flex
+  align-items: center
+  border-radius: var(--radius-pill)
+  background: var(--ground)
+  font-weight: 700
+
+  output
+    min-width: 20px
+    text-align: center
+
+  button
+    width: var(--touch-min)
+    height: var(--touch-min)
+    padding: 0
+    border: none
+    border-radius: 50%
+    background: none
+    color: var(--ink)
+    display: flex
+    align-items: center
+    justify-content: center
+    cursor: pointer
+    +states.veiled
+
+    &:disabled
+      opacity: 0.35
+      cursor: default
+
+.sign-out
+  margin-top: auto
+  height: 52px
+  padding: 0 4px
+  border: none
+  border-top: 1px solid var(--line)
+  background: none
+  color: var(--ink)
+  display: flex
+  align-items: center
+  gap: var(--space-4)
+  font-size: 15px
+  font-weight: 600
+  text-align: left
+  cursor: pointer
+  +states.veiled

@@ -64,10 +64,10 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 16. ✓ Pasar los tokens del sistema de diseño a variables CSS globales: colores, radios, espacios y estilos de texto. Servir desde la propia app, y no desde Google Fonts, Manrope y Material Symbols, para que funcionen sin conexión, incluyendo solo los iconos que se usan. Tokens en `src/styles/_tokens.sass`, estilos de texto como mixins en `_type.sass` y estados de interacción en `_states.sass`.
 17. ✓ Crear un componente de icono que fije el estilo (redondeado, sin relleno, grosor y tamaño) y asignar a cada icono de las maquetas su equivalente en Material Symbols. La lista está en `scripts/build-icons.mjs`; `npm run icons` regenera `icons.ts`.
 18. Construir los componentes base, en este orden porque cada uno usa los anteriores: ✓ botón (principal, redondo, suave, de texto), ✓ chip, ✓ etiqueta de color, ✓ orbe (quieto y animado), ✓ campo de petición, ✓ estado vacío, ✓ aviso flotante (con un servicio para lanzarlo desde cualquier parte) y ✓ diálogo de confirmación. En desarrollo se ven todos en `/dev/componentes`.
-19. Aplicar los estados de interacción del sistema de diseño y respetar la preferencia de movimiento reducido.
-20. Montar el armazón: barra superior con búsqueda y botón de usuario, pestañas abajo en la disposición móvil y arriba en la de escritorio, y la columna centrada de contenido.
-21. Construir el **menú de usuario** y guardar las preferencias por defecto en `users/{uid}`.
-22. Comparar cada componente y el armazón con las maquetas mediante capturas en un navegador, en ancho móvil y de escritorio.
+19. ✓ Aplicar los estados de interacción del sistema de diseño y respetar la preferencia de movimiento reducido.
+20. ✓ Montar el armazón: barra superior con búsqueda y botón de usuario, pestañas abajo en la disposición móvil y arriba en la de escritorio, y la columna centrada de contenido. La búsqueda y el campo de petición aún no hacen nada: llegan en las fases 2 y 1; el campo avisa de ello al enviar. En desarrollo, `/dev/armazon` lo enseña con una sesión ficticia.
+21. ✓ Construir el **menú de usuario** y guardar las preferencias por defecto en el campo `preferences` de `users/{uid}`.
+22. ✓ Comparar cada componente y el armazón con las maquetas mediante capturas en un navegador, en ancho móvil y de escritorio.
 
 **Comprobación:** **[Iván]** revisas las capturas frente a la pantalla «Estados de interacción» y el sistema de diseño; navegas entre las tres secciones en el móvil y en el PC; las preferencias se conservan al recargar.
 

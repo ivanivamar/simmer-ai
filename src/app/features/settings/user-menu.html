@@ -1,0 +1,116 @@
+<dialog #dialog aria-labelledby="user-menu-name" closedby="any" (close)="close()">
+  @if (open()) {
+    <span class="handle" aria-hidden="true"></span>
+    <div class="account">
+      <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+      <div class="who">
+        <span id="user-menu-name" class="name">{{ name() }}</span>
+        <span class="via">Sesión iniciada con Google</span>
+      </div>
+      <button appButton variant="round" class="close" aria-label="Cerrar el menú" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <div class="intro">
+      <h2>Tus preferencias</h2>
+      <p>Simmer las aplica a cada receta, salvo que le pidas otra cosa.</p>
+    </div>
+
+    <section aria-labelledby="pref-cuisines">
+      <h3 id="pref-cuisines">Cocinas que prefieres</h3>
+      <div class="chips">
+        @for (cuisine of cuisines(); track cuisine) {
+          <button
+            appChip
+            raised
+            [selected]="prefs().cuisines.includes(cuisine)"
+            (click)="toggle(cuisine)"
+          >
+            {{ cuisine }}
+          </button>
+        }
+        @if (addingCuisine()) {
+          <form
+            class="new-cuisine"
+            (submit)="$event.preventDefault(); addCuisine(newCuisine.value)"
+          >
+            <input
+              #newCuisine
+              type="text"
+              aria-label="Nombre de la cocina"
+              placeholder="Coreana, peruana…"
+              maxlength="30"
+              autofocus
+              (keydown.escape)="$event.stopPropagation(); addingCuisine.set(false)"
+            />
+            <button appButton variant="round" type="submit" aria-label="Añadir la cocina">
+              <app-icon name="check" />
+            </button>
+          </form>
+        } @else {
+          <button type="button" class="other" (click)="addingCuisine.set(true)">
+            <app-icon name="add" [size]="18" />Otra
+          </button>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="pref-level">
+      <h3 id="pref-level">Tu nivel</h3>
+      <div class="segmented" role="group" aria-labelledby="pref-level">
+        @for (level of levels; track level.value) {
+          <button
+            type="button"
+            [attr.aria-pressed]="prefs().skillLevel === level.value"
+            (click)="update({ skillLevel: level.value })"
+          >
+            {{ level.label }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="pref-time">
+      <h3 id="pref-time">Tiempo máximo</h3>
+      <div class="segmented" role="group" aria-labelledby="pref-time">
+        @for (time of times; track time.label) {
+          <button
+            type="button"
+            [attr.aria-pressed]="prefs().maxMinutes === time.value"
+            (click)="update({ maxMinutes: time.value })"
+          >
+            {{ time.label }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="servings">
+      <span id="pref-servings">Raciones</span>
+      <div class="stepper" role="group" aria-labelledby="pref-servings">
+        <button
+          type="button"
+          aria-label="Menos raciones"
+          [disabled]="prefs().servings <= minServings"
+          (click)="changeServings(-1)"
+        >
+          <app-icon name="remove" />
+        </button>
+        <output aria-live="polite">{{ prefs().servings }}</output>
+        <button
+          type="button"
+          aria-label="Más raciones"
+          [disabled]="prefs().servings >= maxServings"
+          (click)="changeServings(1)"
+        >
+          <app-icon name="add" />
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="sign-out" (click)="signOut()">
+      <app-icon name="logout" />Cerrar sesión
+    </button>
+  }
+</dialog>

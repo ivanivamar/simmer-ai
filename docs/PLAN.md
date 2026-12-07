@@ -270,8 +270,8 @@ Todo cuelga del usuario para simplificar las reglas de seguridad.
 
 ```
 users/{uid}
-  ├─ (doc)                  defaults { cuisines[], skillLevel, maxMinutes, servings },
-  │                         customCuisines[]
+  ├─ (doc)                  preferences { cuisines[], skillLevel, maxMinutes, servings,
+  │                                       customCuisines[] }
   ├─ pantry/{itemId}        name, nameKey, category, createdAt
   ├─ recipes/{recipeId}     title, description, cuisine, difficulty,
   │                         prepMinutes, cookMinutes, servings,

@@ -1,0 +1,74 @@
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="topbar">
+  <a class="brand" routerLink="/recetas" aria-label="Simmer, ir a Recetas">
+    <app-orb [size]="26" />
+    <span>Simmer</span>
+  </a>
+
+  <nav class="sections" aria-label="Secciones">
+    @for (section of sections; track section.path) {
+      <a
+        class="section"
+        [routerLink]="section.path"
+        routerLinkActive="section--active"
+        ariaCurrentWhenActive="page"
+      >
+        {{ section.label }}
+      </a>
+    }
+  </nav>
+
+  <div class="tools">
+    <label class="search">
+      <app-icon name="search" />
+      <input type="search" placeholder="Buscar en tus recetas" aria-label="Buscar en tus recetas" />
+    </label>
+    <button
+      type="button"
+      class="avatar"
+      aria-label="Menú de usuario"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(true)"
+    >
+      {{ initial() }}
+    </button>
+  </div>
+</header>
+
+<main id="contenido" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<div class="dock">
+  <app-prompt-field
+    class="prompt"
+    [variant]="desktop() ? 'box' : 'compact'"
+    [placeholder]="
+      desktop()
+        ? 'Pídele una receta a Simmer: algo rápido con pollo y arroz…'
+        : 'Pídele una receta a Simmer…'
+    "
+    [(value)]="request"
+    (submitted)="onRequest()"
+  />
+
+  <nav class="tabbar" aria-label="Secciones">
+    @for (section of sections; track section.path) {
+      <a
+        class="tab"
+        [routerLink]="section.path"
+        routerLinkActive="tab--active"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="tab-icon"><app-icon [name]="section.icon" [size]="22" /></span>
+        <span>{{ section.label }}</span>
+      </a>
+    }
+  </nav>
+</div>
+
+<app-user-menu [(open)]="menuOpen" />
+<app-toast-host />
+<app-confirm-host />

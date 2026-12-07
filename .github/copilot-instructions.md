@@ -35,6 +35,8 @@ src/app/
 - Componentes propios con Sass. No uses Angular Material; Angular CDK solo para comportamiento (superposiciones, foco, accesibilidad).
 - Iconos de Material Symbols redondeados, sin relleno, con `<app-icon name="…" />`. Para usar uno nuevo, añádelo a `scripts/build-icons.mjs` y ejecuta `npm run icons`. Manrope y los iconos se sirven desde la app, no desde Google Fonts.
 - Ningún estado de hover o de pulsado cambia el color ni el brillo del texto.
+- Para avisar de algo, `ToastService.show(...)`; para confirmar una acción que no se puede deshacer, `await ConfirmService.ask(...)`. No crees avisos ni diálogos propios.
+- La disposición de escritorio empieza en 720 px (`DESKTOP_QUERY` en `core/layout/media.ts`). En Sass, usa la misma cifra.
 
 ## Antes de dar por terminado un cambio
 

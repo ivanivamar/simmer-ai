@@ -3,8 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FakeAuth } from '../testing/fake-auth';
+import { FakePreferences } from '../testing/fake-preferences';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth-service';
+import { PreferencesService } from './core/preferences/preferences-service';
+import { Shell } from './features/shell/shell';
 
 describe('rutas de la app', () => {
   let auth: FakeAuth;
@@ -14,11 +17,15 @@ describe('rutas de la app', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), { provide: AuthService, useValue: auth }],
     });
+    // El armazón provee sus propias preferencias (Firestore); en los tests, en memoria.
+    TestBed.overrideComponent(Shell, {
+      set: { providers: [{ provide: PreferencesService, useValue: new FakePreferences() }] },
+    });
   });
 
   const path = () => TestBed.inject(Location).path();
   const heading = (harness: RouterTestingHarness) =>
-    harness.routeNativeElement?.querySelector('h1')?.textContent?.trim();
+    harness.routeNativeElement?.querySelector('main h1, app-sign-in-page h1')?.textContent?.trim();
 
   describe('sin sesión', () => {
     it.each(['/', '/recetas', '/despensa', '/despensa/compra', '/semana', '/no-existe'])(
@@ -61,6 +68,15 @@ describe('rutas de la app', () => {
     it('redirige una ruta desconocida a Recetas', async () => {
       await RouterTestingHarness.create('/no-existe');
       expect(path()).toBe('/recetas');
+    });
+
+    it('marca la sección actual en las pestañas', async () => {
+      const harness = await RouterTestingHarness.create('/despensa/compra');
+      const current = harness.routeNativeElement?.querySelectorAll('[aria-current="page"]');
+      expect([...(current ?? [])].map((a) => a.textContent?.trim())).toEqual([
+        'Despensa',
+        'Despensa',
+      ]);
     });
 
     it('no vuelve a mostrar la pantalla de entrada', async () => {
