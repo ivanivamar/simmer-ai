@@ -81,7 +81,7 @@ Lo hecho en las consolas (facturación, dominios autorizados, estado real de Aut
 
 ### F. Integración continua y despliegue
 
-26. Crear `ci.yml`: instalar, lint, formato, tests (incluidos los de reglas) y build en cada pull request y push.
+26. ✓ Crear `ci.yml`: instalar, lint, formato, tests (incluidos los de reglas) y build en cada pull request y push.
 27. Crear `deploy-web.yml`: build de producción y despliegue a Hosting al llegar a `main`, y canal de vista previa en cada pull request.
 28. **[Iván]** Crear la cuenta de servicio para el despliegue (la CLI de Firebase puede generarla) y guardarla en GitHub Secrets.
 
