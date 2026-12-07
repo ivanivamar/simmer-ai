@@ -46,3 +46,5 @@ Thumbs.db
 # AI
 /.agents
 /.claude
+# Archivos que la app de Claude guarda en la carpeta del proyecto
+/Claude outputs
