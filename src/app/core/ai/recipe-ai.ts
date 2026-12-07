@@ -75,10 +75,8 @@ export class RecipeAi {
   private model() {
     this.modelPromise ??= (async () => {
       // Carga diferida: el SDK de IA solo se descarga al pedir la primera receta.
-      const [{ getAI, getGenerativeModel, GoogleAIBackend }, modelName] = await Promise.all([
-        import('firebase/ai'),
-        this.modelName(),
-      ]);
+      const [{ getAI, getGenerativeModel, ThinkingLevel, GoogleAIBackend }, modelName] =
+        await Promise.all([import('firebase/ai'), this.modelName()]);
       const ai = getAI(this.app, { backend: new GoogleAIBackend() });
       return getGenerativeModel(ai, {
         model: modelName,
@@ -87,6 +85,9 @@ export class RecipeAi {
           responseMimeType: 'application/json',
           responseJsonSchema: RESPONSE_SCHEMA,
           temperature: 0.9,
+          // Una receta no necesita razonamiento largo: pensar poco hace que
+          // empiece a escribir en segundos en vez de medio minuto.
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
     })().catch((error) => {
