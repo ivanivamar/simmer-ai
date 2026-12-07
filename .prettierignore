@@ -1,0 +1,2 @@
+# Lo reescribe la CLI de Firebase (firebase init, deploy…) con su propio formato.
+firebase.json
