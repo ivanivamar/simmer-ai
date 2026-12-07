@@ -1,7 +1,7 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
 <header class="topbar">
-  <a class="brand" routerLink="/recetas" aria-label="Simmer, ir a Recetas">
+  <a class="brand" [routerLink]="base + '/recetas'" aria-label="Simmer, ir a Recetas">
     <app-orb [size]="26" />
     <span>Simmer</span>
   </a>
@@ -10,7 +10,7 @@
     @for (section of sections; track section.path) {
       <a
         class="section"
-        [routerLink]="section.path"
+        [routerLink]="base + '/' + section.path"
         routerLinkActive="section--active"
         ariaCurrentWhenActive="page"
       >
@@ -42,23 +42,25 @@
 </main>
 
 <div class="dock">
-  <app-prompt-field
-    class="prompt"
-    [variant]="desktop() ? 'box' : 'compact'"
-    [placeholder]="
-      desktop()
-        ? 'Pídele una receta a Simmer: algo rápido con pollo y arroz…'
-        : 'Pídele una receta a Simmer…'
-    "
-    [(value)]="request"
-    (submitted)="onRequest()"
-  />
+  @if (!(desktop() && promptInPage())) {
+    <app-prompt-field
+      class="prompt"
+      [variant]="desktop() ? 'box' : 'compact'"
+      [placeholder]="
+        desktop()
+          ? 'Pídele una receta a Simmer: algo rápido con pollo y arroz…'
+          : 'Pídele una receta a Simmer…'
+      "
+      [(value)]="store.draft"
+      (submitted)="store.start()"
+    />
+  }
 
   <nav class="tabbar" aria-label="Secciones">
     @for (section of sections; track section.path) {
       <a
         class="tab"
-        [routerLink]="section.path"
+        [routerLink]="base + '/' + section.path"
         routerLinkActive="tab--active"
         ariaCurrentWhenActive="page"
       >
@@ -70,5 +72,3 @@
 </div>
 
 <app-user-menu [(open)]="menuOpen" />
-<app-toast-host />
-<app-confirm-host />

@@ -36,6 +36,9 @@ export class PromptField {
   /** Líneas visibles sin escribir (solo en «box»). */
   readonly minRows = input(1);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Sin orbe, para responder a una pregunta de Simmer. */
+  readonly hideOrb = input(false, { transform: booleanAttribute });
+  readonly sendLabel = input('Enviar');
   readonly submitted = output<string>();
 
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textarea');

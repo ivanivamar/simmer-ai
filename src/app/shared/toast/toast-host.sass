@@ -1,16 +1,17 @@
 @use 'states'
 
-// En móvil flota sobre el campo de petición y las pestañas; en escritorio,
-// centrado abajo. El armazón ajusta la altura con --toast-bottom.
+// Flota por encima de la barra inferior (campo de petición y pestañas, o la
+// barra de acciones de las pantallas de la IA) para no tapar sus botones.
 :host
   position: fixed
   z-index: 30
   left: 12px
   right: 12px
-  bottom: var(--toast-bottom, 28px)
+  bottom: 152px
   pointer-events: none
 
   @media (min-width: 720px)
+    bottom: 124px
     left: 50%
     right: auto
     width: 480px

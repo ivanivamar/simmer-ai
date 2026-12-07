@@ -4,10 +4,14 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FakeAuth } from '../testing/fake-auth';
 import { FakePreferences } from '../testing/fake-preferences';
+import { FakeRecipes } from '../testing/fake-recipes';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth-service';
+import { RecipeAi } from './core/ai/recipe-ai';
 import { PreferencesService } from './core/preferences/preferences-service';
-import { Shell } from './features/shell/shell';
+import { RecipesRepository } from './core/recipes/recipes-repository';
+import { GenerationStore } from './features/generate/generation-store';
+import { OwnerArea } from './features/owner/owner-area';
 
 describe('rutas de la app', () => {
   let auth: FakeAuth;
@@ -17,15 +21,25 @@ describe('rutas de la app', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), { provide: AuthService, useValue: auth }],
     });
-    // El armazón provee sus propias preferencias (Firestore); en los tests, en memoria.
-    TestBed.overrideComponent(Shell, {
-      set: { providers: [{ provide: PreferencesService, useValue: new FakePreferences() }] },
+    // La zona con sesión provee sus servicios con Firestore; en los tests, en memoria.
+    TestBed.overrideComponent(OwnerArea, {
+      set: {
+        providers: [
+          { provide: PreferencesService, useValue: new FakePreferences() },
+          { provide: RecipesRepository, useValue: new FakeRecipes() },
+          { provide: RecipeAi, useValue: {} },
+          GenerationStore,
+        ],
+      },
     });
   });
 
   const path = () => TestBed.inject(Location).path();
   const heading = (harness: RouterTestingHarness) =>
-    harness.routeNativeElement?.querySelector('main h1, app-sign-in-page h1')?.textContent?.trim();
+    harness.routeNativeElement
+      ?.querySelector('main h1, app-sign-in-page h1')
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
 
   describe('sin sesión', () => {
     it.each(['/', '/recetas', '/despensa', '/despensa/compra', '/semana', '/no-existe'])(
@@ -52,11 +66,17 @@ describe('rutas de la app', () => {
     it('abre Recetas al entrar en la raíz', async () => {
       const harness = await RouterTestingHarness.create('/');
       expect(path()).toBe('/recetas');
-      expect(heading(harness)).toBe('Recetas');
+      expect(heading(harness)).toBe('¿Qué cocinamos hoy?');
+    });
+
+    it('sin generación en curso, /nueva vuelve a Recetas', async () => {
+      await RouterTestingHarness.create('/nueva');
+      await new Promise((r) => setTimeout(r));
+      expect(path()).toBe('/recetas');
     });
 
     it.each([
-      ['/recetas', 'Recetas'],
+      ['/recetas', '¿Qué cocinamos hoy?'],
       ['/despensa', 'Despensa'],
       ['/despensa/compra', 'Compra'],
       ['/semana', 'Semana'],

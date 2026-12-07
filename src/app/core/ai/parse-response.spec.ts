@@ -1,4 +1,4 @@
-import { SAMPLE_RECIPE } from '../../../testing/sample-recipe';
+import { SAMPLE_RECIPE } from '../../features/dev/sample-recipe';
 import { InvalidAiResponse, parseAiResponse } from './parse-response';
 
 const recipeJson = (patch: object = {}) =>

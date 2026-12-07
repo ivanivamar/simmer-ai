@@ -1,0 +1,85 @@
+<app-focus-layout ai backLabel="Volver" (back)="store.cancel()">
+  <span header-center>Nueva receta</span>
+
+  <div panel class="content" [class.content--asking]="asking()">
+    <app-orb class="orb" [size]="asking() ? 104 : desktop() ? 128 : 168" working />
+    @if (store.request()) {
+      <p class="request">{{ store.request() }}</p>
+    }
+    <p class="summary">{{ summary() }}</p>
+
+    @if (store.question(); as question) {
+      <section class="question" aria-labelledby="pregunta">
+        <p class="count">Pregunta {{ store.questionNumber() }} de {{ store.maxQuestions }}</p>
+        <h1 id="pregunta">{{ question.text }}</h1>
+        <div class="options" role="group" aria-labelledby="pregunta">
+          @for (option of question.options; track option) {
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="selected() === option"
+              (click)="selected.set(option)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+        <div class="actions">
+          <button appButton variant="text" (click)="send('Decide tú')">Decide tú</button>
+          <button
+            appButton
+            variant="primary-ink"
+            [disabled]="!selected()"
+            (click)="send(selected())"
+          >
+            Siguiente <app-icon name="arrow_back" class="next" />
+          </button>
+        </div>
+      </section>
+    } @else {
+      <ol class="progress" aria-live="polite">
+        @for (row of rows(); track $index) {
+          <li [class]="'row row--' + row.state">
+            <span class="mark" aria-hidden="true">
+              @if (row.state === 'done') {
+                <app-icon name="check" [size]="16" />
+              }
+            </span>
+            <span class="label">{{ row.label }}</span>
+            @if (row.detail) {
+              <span class="detail">{{ row.detail }}</span>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </div>
+
+  <div footer class="footer">
+    @if (asking()) {
+      <app-prompt-field
+        class="answer"
+        hideOrb
+        placeholder="O escribe tu respuesta…"
+        label="Escribe tu respuesta"
+        sendLabel="Enviar respuesta"
+        [(value)]="typed"
+        (submitted)="send($event)"
+      />
+    } @else {
+      <p class="status" aria-live="polite">
+        {{
+          store.status() === 'saving' ? 'Guardando tu receta…' : 'Simmer está cocinando tu receta…'
+        }}
+      </p>
+      <button
+        type="button"
+        class="stop"
+        aria-label="Detener la generación"
+        (click)="store.cancel()"
+      >
+        <app-icon name="stop" [size]="22" filled />
+      </button>
+    }
+  </div>
+</app-focus-layout>

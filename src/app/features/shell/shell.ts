@@ -1,16 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth-service';
+import { AREA_BASE } from '../../core/layout/area-base';
 import { DESKTOP_QUERY, mediaQuery } from '../../core/layout/media';
 import { AppUpdates } from '../../core/pwa/app-updates';
-import { PreferencesService } from '../../core/preferences/preferences-service';
-import { ConfirmHost } from '../../shared/confirm/confirm-host';
 import { Icon } from '../../shared/icon/icon';
 import type { IconName } from '../../shared/icon/icons';
 import { Orb } from '../../shared/orb/orb';
 import { PromptField } from '../../shared/prompt-field/prompt-field';
-import { ToastHost } from '../../shared/toast/toast-host';
-import { ToastService } from '../../shared/toast/toast-service';
+import { GenerationStore } from '../generate/generation-store';
 import { displayName, UserMenu } from '../settings/user-menu';
 
 interface Section {
@@ -20,9 +20,9 @@ interface Section {
 }
 
 export const SECTIONS: Section[] = [
-  { path: '/recetas', label: 'Recetas', icon: 'menu_book' },
-  { path: '/despensa', label: 'Despensa', icon: 'inventory_2' },
-  { path: '/semana', label: 'Semana', icon: 'calendar_month' },
+  { path: 'recetas', label: 'Recetas', icon: 'menu_book' },
+  { path: 'despensa', label: 'Despensa', icon: 'inventory_2' },
+  { path: 'semana', label: 'Semana', icon: 'calendar_month' },
 ];
 
 /**
@@ -32,31 +32,27 @@ export const SECTIONS: Section[] = [
  */
 @Component({
   selector: 'app-shell',
-  imports: [
-    ConfirmHost,
-    Icon,
-    Orb,
-    PromptField,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet,
-    ToastHost,
-    UserMenu,
-  ],
+  imports: [Icon, Orb, PromptField, RouterLink, RouterLinkActive, RouterOutlet, UserMenu],
   templateUrl: './shell.html',
   styleUrl: './shell.sass',
-  // Aquí y no en la raíz: las preferencias solo existen con sesión, y así
-  // Firestore no entra en la carga inicial.
-  providers: [PreferencesService],
 })
 export class Shell {
   private readonly auth = inject(AuthService);
-  private readonly toasts = inject(ToastService);
+  private readonly router = inject(Router);
+  protected readonly store = inject(GenerationStore);
+  protected readonly base = inject(AREA_BASE);
 
   protected readonly sections = SECTIONS;
   protected readonly desktop = mediaQuery(DESKTOP_QUERY);
   protected readonly menuOpen = signal(false);
-  protected readonly request = signal('');
+  /** La página actual lleva su propio campo de petición en escritorio (el inicio). */
+  protected readonly promptInPage = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.childData()),
+    ),
+    { initialValue: this.childData() },
+  );
   protected readonly initial = computed(() =>
     displayName(this.auth.user()?.displayName).charAt(0).toUpperCase(),
   );
@@ -66,13 +62,10 @@ export class Shell {
     inject(AppUpdates).start();
   }
 
-  protected onRequest(): void {
-    // La generación llega en la fase 1; mientras, el campo avisa y conserva el texto.
-    this.toasts.show({
-      kind: 'info',
-      title: 'Simmer todavía no sabe cocinar',
-      text: 'La generación de recetas llega en la siguiente fase.',
-      duration: 4000,
-    });
+  /** Mira la ruta más profunda activa; durante la navegación puede no estar lista. */
+  private childData(): boolean {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    return !!route.data?.['promptInPage'];
   }
 }

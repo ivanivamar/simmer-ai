@@ -22,10 +22,13 @@
   min-height: var(--bar-button)
   border-radius: var(--radius-pill)
   background: var(--surface)
-  padding: 8px 6px 8px 8px
+  padding: 8px 6px 8px 20px
   display: flex
   align-items: center
   gap: var(--space-4)
+
+  &:has(.orb)
+    padding-left: 8px
 
 textarea
   flex-grow: 1

@@ -1,0 +1,133 @@
+import { Component, computed, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { RecipeAiError } from '../../core/ai/ai-errors';
+import { readProgress } from '../../core/ai/progress';
+import { RecipeAi, type GenerateRecipeCall } from '../../core/ai/recipe-ai';
+import { AuthService } from '../../core/auth/auth-service';
+import { AREA_BASE } from '../../core/layout/area-base';
+import { fromStored, type Preferences } from '../../core/preferences/preferences';
+import { PreferencesService } from '../../core/preferences/preferences-service';
+import type { AiResponse, Recipe } from '../../core/recipes/recipe';
+import { RecipesRepository, type RecipeState } from '../../core/recipes/recipes-repository';
+import type { StoredRecipe } from '../../core/recipes/stored-recipe';
+import { ConfirmHost } from '../../shared/confirm/confirm-host';
+import { ToastHost } from '../../shared/toast/toast-host';
+import { GenerationStore } from '../generate/generation-store';
+import { SAMPLE_RECIPE } from './sample-recipe';
+
+/**
+ * Zona de desarrollo (/dev/app): las mismas pantallas que la app, con sesión,
+ * datos e IA ficticios en memoria. Sirve para verlas sin iniciar sesión ni
+ * gastar peticiones. Escribe «error» en la petición para simular un fallo y
+ * algo corto (menos de 12 letras) para que Simmer pregunte.
+ */
+class DevAuth {
+  private readonly current = signal({
+    uid: 'dev',
+    email: 'prueba@example.com',
+    displayName: 'Iván Prueba',
+  });
+  readonly user = this.current.asReadonly();
+  readonly isOwner = computed(() => true);
+  readonly ready = Promise.resolve();
+  signInWithGoogle = async () => undefined;
+  signOut = async () => undefined;
+}
+
+class DevPreferences {
+  private readonly current = signal<Preferences>(fromStored(undefined));
+  readonly preferences = this.current.asReadonly();
+  async save(preferences: Preferences) {
+    this.current.set(preferences);
+  }
+}
+
+class DevRecipes {
+  private readonly list = signal<StoredRecipe[]>([]);
+
+  async create(recipe: Recipe, prompt: string): Promise<string> {
+    const id = `dev-${this.list().length + 1}`;
+    const now = new Date();
+    this.list.update((l) => [
+      {
+        ...recipe,
+        id,
+        prompt,
+        paramsUsed: {},
+        searchText: '',
+        rating: 0,
+        favorite: false,
+        cookedAt: [],
+        createdAt: now,
+        updatedAt: now,
+      },
+      ...l,
+    ]);
+    return id;
+  }
+
+  watch(id: string) {
+    return computed<RecipeState>(() => {
+      const recipe = this.list().find((r) => r.id === id);
+      return recipe ? { status: 'ready', recipe } : { status: 'missing' };
+    });
+  }
+
+  watchAll() {
+    return this.list.asReadonly();
+  }
+
+  async recentTitles() {
+    return this.list().map((r) => r.title);
+  }
+}
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(new RecipeAiError('cancelled'));
+    });
+  });
+
+class DevRecipeAi {
+  async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
+    if (call.request.toLowerCase().includes('error')) {
+      await wait(800, call.signal);
+      throw new RecipeAiError('quota');
+    }
+    if ((call.answers ?? []).length === 0 && call.request.length < 12) {
+      await wait(900, call.signal);
+      return {
+        type: 'question',
+        question: { text: '¿Para cuántas personas cocinas?', options: ['1', '2', '4', '6'] },
+      };
+    }
+    const json = JSON.stringify({ type: 'recipe', question: null, recipe: SAMPLE_RECIPE });
+    for (let i = 40; i <= json.length; i += 40) {
+      await wait(60, call.signal);
+      call.onProgress?.(readProgress(json.slice(0, i)));
+    }
+    return { type: 'recipe', recipe: SAMPLE_RECIPE };
+  }
+}
+
+@Component({
+  selector: 'app-dev-area',
+  imports: [RouterOutlet, ToastHost, ConfirmHost],
+  template: `
+    <router-outlet />
+    <app-toast-host />
+    <app-confirm-host />
+  `,
+  providers: [
+    { provide: AREA_BASE, useValue: '/dev/app' },
+    { provide: AuthService, useClass: DevAuth },
+    { provide: PreferencesService, useClass: DevPreferences },
+    { provide: RecipesRepository, useClass: DevRecipes },
+    { provide: RecipeAi, useClass: DevRecipeAi },
+    GenerationStore,
+  ],
+})
+export class DevArea {}

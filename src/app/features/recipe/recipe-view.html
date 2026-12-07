@@ -1,0 +1,90 @@
+<div class="image" role="img" aria-label="La imagen del plato llegará más adelante">
+  <app-icon name="image" />
+  <span>Imagen de la receta</span>
+</div>
+
+<div class="heading">
+  <h1>{{ recipe().title }}</h1>
+  <p class="meta">{{ meta() }}</p>
+  <p class="description">{{ recipe().description }}</p>
+</div>
+
+<section class="ingredients" aria-labelledby="que-necesitas">
+  <div class="section-head">
+    <h2 id="que-necesitas">Qué necesitas</h2>
+    <div class="servings" role="group" aria-label="Raciones">
+      <button
+        type="button"
+        aria-label="Menos raciones"
+        [disabled]="servings() <= minServings"
+        (click)="changeServings(-1)"
+      >
+        <app-icon name="remove" />
+      </button>
+      <output aria-live="polite"
+        >{{ servings() }} {{ servings() === 1 ? 'ración' : 'raciones' }}</output
+      >
+      <button
+        type="button"
+        aria-label="Más raciones"
+        [disabled]="servings() >= maxServings"
+        (click)="changeServings(1)"
+      >
+        <app-icon name="add" />
+      </button>
+    </div>
+  </div>
+  <ul>
+    @for (item of ingredients(); track $index) {
+      <li>
+        <span class="name">{{ item.name }}</span>
+        <span class="amount">{{ item.amount }}</span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="steps" aria-labelledby="paso-a-paso">
+  <h2 id="paso-a-paso">Paso a paso</h2>
+  <div class="dots" role="tablist" aria-label="Pasos">
+    @for (step of recipe().steps; track $index) {
+      @if ($index > 0) {
+        <span class="link" aria-hidden="true"></span>
+      }
+      <button
+        type="button"
+        role="tab"
+        class="dot"
+        [attr.aria-selected]="currentStep() === $index"
+        [attr.aria-label]="'Paso ' + ($index + 1) + ': ' + step.title"
+        (click)="goToStep($index)"
+      >
+        {{ $index + 1 }}
+      </button>
+    }
+  </div>
+  <div #track class="cards" (scroll)="onScroll(track)">
+    @for (step of recipe().steps; track $index) {
+      <article #card class="card">
+        <div class="card-head">
+          <h3>{{ step.title }}</h3>
+          @if (step.minutes) {
+            <span class="minutes">{{ step.minutes }} min</span>
+          }
+        </div>
+        <p>{{ step.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+@if (recipe().tips.length) {
+  <section class="tips" aria-labelledby="consejos">
+    <h2 id="consejos">Consejos</h2>
+    <ul>
+      @for (tip of recipe().tips; track $index) {
+        <li>{{ tip }}</li>
+      }
+    </ul>
+  </section>
+}

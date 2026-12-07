@@ -1,6 +1,6 @@
-import type { Recipe } from '../app/core/recipes/recipe';
+import type { Recipe } from '../../core/recipes/recipe';
 
-/** Receta de ejemplo para tests y para la pantalla de receta en desarrollo. */
+/** Receta de ejemplo para los tests y para la zona de desarrollo. */
 export const SAMPLE_RECIPE: Recipe = {
   title: 'Pollo al curry con arroz basmati',
   description: 'Un curry suave y cremoso que se hace en una sartén.',

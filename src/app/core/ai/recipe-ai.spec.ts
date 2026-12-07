@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SAMPLE_RECIPE } from '../../../testing/sample-recipe';
+import { SAMPLE_RECIPE } from '../../features/dev/sample-recipe';
 import { FirebaseServices } from '../firebase/firebase';
 import { DEFAULT_PREFERENCES } from '../preferences/preferences';
 import { classifyAiError, RecipeAiError } from './ai-errors';

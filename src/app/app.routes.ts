@@ -1,8 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
+import { AREA_ROUTES } from './area.routes';
 import { ownerGuard, signedOutGuard } from './core/auth/auth-guards';
-import { AuthService } from './core/auth/auth-service';
-import { devAuth } from './features/dev/dev-auth';
 
 /** Rutas solo para desarrollo; no existen en la versión publicada. */
 const devRoutes: Routes = isDevMode()
@@ -13,18 +12,10 @@ const devRoutes: Routes = isDevMode()
         loadComponent: () => import('./features/dev/catalog-page').then((m) => m.CatalogPage),
       },
       {
-        // El armazón con una sesión ficticia, para verlo sin iniciar sesión.
-        path: 'dev/armazon',
-        title: 'Armazón · Simmer AI',
-        loadComponent: () => import('./features/shell/shell').then((m) => m.Shell),
-        providers: [{ provide: AuthService, useFactory: devAuth }],
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./features/recipes/recipes-page').then((m) => m.RecipesPage),
-          },
-        ],
+        // La app entera con sesión, datos e IA ficticios.
+        path: 'dev/app',
+        loadComponent: () => import('./features/dev/dev-area').then((m) => m.DevArea),
+        children: AREA_ROUTES,
       },
     ]
   : [];
@@ -40,32 +31,8 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [ownerGuard],
-    loadComponent: () => import('./features/shell/shell').then((m) => m.Shell),
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'recetas' },
-      {
-        path: 'recetas',
-        title: 'Recetas · Simmer AI',
-        loadComponent: () => import('./features/recipes/recipes-page').then((m) => m.RecipesPage),
-      },
-      {
-        path: 'despensa',
-        title: 'Despensa · Simmer AI',
-        loadComponent: () => import('./features/pantry/pantry-page').then((m) => m.PantryPage),
-      },
-      {
-        path: 'despensa/compra',
-        title: 'Compra · Simmer AI',
-        loadComponent: () =>
-          import('./features/shopping/shopping-page').then((m) => m.ShoppingPage),
-      },
-      {
-        path: 'semana',
-        title: 'Semana · Simmer AI',
-        loadComponent: () => import('./features/planner/planner-page').then((m) => m.PlannerPage),
-      },
-      { path: '**', redirectTo: 'recetas' },
-    ],
+    loadComponent: () => import('./features/owner/owner-area').then((m) => m.OwnerArea),
+    children: AREA_ROUTES,
   },
   { path: '**', redirectTo: 'entrar' },
 ];

@@ -104,11 +104,11 @@ Decidido: la receta generada se guarda sola al terminar (pregunta abierta 2 del 
 4. ✓ Definir los tipos de receta y de pregunta a partir de la sección 6 del plan. Serán la única fuente para el esquema de la IA, Firestore y las pantallas.
 5. ✓ Escribir el esquema de salida y las instrucciones de sistema: español, sistema métrico, la despensa no restringe, ingredientes por paso, descripción para la imagen, y cuándo preguntar en lugar de generar (como mucho dos o tres preguntas). Las pruebas con peticiones reales se hacen desde la app, porque el entorno de Claude no llega a la API de Gemini.
 6. ✓ Crear `RecipeAi` con su interfaz propia y la implementación sobre AI Logic: respuesta en streaming, validación contra el esquema, un reintento si no valida, y traducción de los errores (cuota, red, respuesta inválida) a mensajes propios.
-7. Modelar el flujo como estados: en reposo, preguntando, generando, terminado y error, con cancelación. Las pantallas solo reflejan ese estado.
-8. Construir las pantallas en el orden del flujo: envío desde el campo de petición, **Generando** (la lista de progreso avanza según llegan el título, los ingredientes y los pasos), **Simmer pregunta** y **Receta generada**.
-9. Conectar los chips de preferencia y de sugerencia del inicio con los parámetros de la petición.
-10. Guardar la receta en Firestore.
-11. Conectar los errores con el aviso flotante: vuelve a la pantalla de origen, conserva el texto y ofrece reintentar.
+7. ✓ Modelar el flujo como estados: en reposo, preguntando, generando, terminado y error, con cancelación. Las pantallas solo reflejan ese estado.
+8. ✓ Construir las pantallas en el orden del flujo: envío desde el campo de petición, **Generando** (la lista de progreso avanza según llegan el título, los ingredientes y los pasos), **Simmer pregunta** y **Receta generada**.
+9. ✓ Conectar los chips de preferencia y de sugerencia del inicio con los parámetros de la petición.
+10. ✓ Guardar la receta en Firestore, en `users/{uid}/recipes`, y abrirla en `/recetas/:id`. El inicio la lista de forma provisional hasta la cuadrícula de la fase 2.
+11. ✓ Conectar los errores con el aviso flotante: vuelve a la pantalla de origen, conserva el texto y ofrece reintentar.
 
 **Comprobación:** **[Iván]** diez peticiones distintas dan recetas válidas; una petición ambigua provoca una pregunta; detener funciona; sin red aparece el aviso con la petición intacta; la receta sigue ahí tras recargar.
 

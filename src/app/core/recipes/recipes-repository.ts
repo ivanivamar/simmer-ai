@@ -1,0 +1,116 @@
+import { DestroyRef, inject, Service, signal, type Signal } from '@angular/core';
+import {
+  addDoc,
+  collection,
+  doc,
+  getDocs,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+  type DocumentData,
+} from 'firebase/firestore';
+import type { RequestOptions } from '../ai/prompt';
+import { AuthService } from '../auth/auth-service';
+import { FirestoreService } from '../firebase/firestore';
+import { searchTextOf } from './normalize';
+import type { Recipe } from './recipe';
+import type { StoredRecipe } from './stored-recipe';
+
+/** Estado de una receta que se lee en tiempo real. */
+export type RecipeState =
+  | { status: 'loading' }
+  | { status: 'ready'; recipe: StoredRecipe }
+  | { status: 'missing' }
+  | { status: 'error' };
+
+const toDate = (value: unknown) => (value instanceof Timestamp ? value.toDate() : null);
+
+export function fromFirestore(id: string, data: DocumentData): StoredRecipe {
+  return {
+    ...(data as Recipe),
+    id,
+    prompt: data['prompt'] ?? '',
+    paramsUsed: data['paramsUsed'] ?? {},
+    searchText: data['searchText'] ?? '',
+    rating: data['rating'] ?? 0,
+    favorite: data['favorite'] ?? false,
+    cookedAt: (data['cookedAt'] ?? []).map(toDate).filter(Boolean),
+    createdAt: toDate(data['createdAt']),
+    updatedAt: toDate(data['updatedAt']),
+  };
+}
+
+/** Lectura y escritura de las recetas guardadas, en users/{uid}/recipes. */
+@Service({ autoProvided: false })
+export class RecipesRepository {
+  private readonly db = inject(FirestoreService).db;
+  private readonly uid = inject(AuthService).user()?.uid ?? '';
+
+  private recipes() {
+    return collection(this.db, 'users', this.uid, 'recipes');
+  }
+
+  /** Guarda una receta recién generada y devuelve su id. */
+  async create(recipe: Recipe, prompt: string, paramsUsed: RequestOptions): Promise<string> {
+    // Firestore no admite undefined: se quitan las opciones no elegidas.
+    const params = Object.fromEntries(
+      Object.entries(paramsUsed).filter(([, v]) => v !== undefined),
+    );
+    const ref = await addDoc(this.recipes(), {
+      ...recipe,
+      prompt,
+      paramsUsed: params,
+      searchText: searchTextOf(recipe),
+      rating: 0,
+      favorite: false,
+      cookedAt: [],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+
+  /** Sigue una receta en tiempo real mientras viva el contexto de inyección. */
+  watch(id: string, destroyRef = inject(DestroyRef)): Signal<RecipeState> {
+    const state = signal<RecipeState>({ status: 'loading' });
+    const unsubscribe = onSnapshot(
+      doc(this.recipes(), id),
+      (snapshot) =>
+        state.set(
+          snapshot.exists()
+            ? { status: 'ready', recipe: fromFirestore(snapshot.id, snapshot.data()) }
+            : { status: 'missing' },
+        ),
+      () => state.set({ status: 'error' }),
+    );
+    destroyRef.onDestroy(unsubscribe);
+    return state.asReadonly();
+  }
+
+  /** Todas las recetas, de la más reciente a la más antigua, en tiempo real. */
+  watchAll(destroyRef = inject(DestroyRef)): Signal<StoredRecipe[] | null> {
+    const recipes = signal<StoredRecipe[] | null>(null);
+    const unsubscribe = onSnapshot(
+      query(this.recipes(), orderBy('createdAt', 'desc')),
+      (snapshot) => recipes.set(snapshot.docs.map((d) => fromFirestore(d.id, d.data()))),
+      () => recipes.set([]),
+    );
+    destroyRef.onDestroy(unsubscribe);
+    return recipes.asReadonly();
+  }
+
+  /** Títulos de las últimas recetas, para que la IA no las repita. */
+  async recentTitles(count = 15): Promise<string[]> {
+    try {
+      const snapshot = await getDocs(
+        query(this.recipes(), orderBy('createdAt', 'desc'), limit(count)),
+      );
+      return snapshot.docs.map((d) => d.get('title') as string).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+}

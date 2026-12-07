@@ -1,0 +1,61 @@
+<section class="hero" aria-labelledby="saludo">
+  @if (desktop()) {
+    <app-orb class="hero-orb" [size]="112" glow />
+  } @else {
+    <app-orb class="corner-orb" [size]="190" glow />
+  }
+  <div class="greeting">
+    <p class="hello">Hola, {{ name() }}</p>
+    <h1 id="saludo">
+      @if (desktop()) {
+        Hola, {{ name() }}.<br />
+      }
+      ¿Qué cocinamos hoy?
+    </h1>
+  </div>
+  @if (desktop()) {
+    <app-prompt-field
+      class="prompt"
+      variant="box"
+      [minRows]="3"
+      placeholder="Pídele una receta a Simmer: algo rápido con pollo y arroz, que pique un poco…"
+      [(value)]="store.draft"
+      (submitted)="store.start()"
+    />
+  }
+  <app-request-chips class="chips" [raised]="!desktop()" />
+</section>
+
+<section class="recipes" aria-labelledby="tus-recetas">
+  <h2 id="tus-recetas">Tus recetas</h2>
+  @if (recipes(); as list) {
+    @if (list.length === 0) {
+      <p class="hint">
+        Aún no tienes ninguna. Pídele la primera a Simmer o prueba con una de estas ideas.
+      </p>
+      <ul class="ideas">
+        @for (idea of ideas; track idea) {
+          <li>
+            <button type="button" (click)="useIdea(idea)">
+              <span>{{ idea }}</span>
+              <app-icon name="north_east" [size]="18" />
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="list">
+        @for (recipe of list; track recipe.id) {
+          <li>
+            <a [routerLink]="base + '/recetas/' + recipe.id">
+              <span class="title">{{ recipe.title }}</span>
+              <span class="meta">{{ meta(recipe) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="hint" aria-live="polite">Cargando tus recetas…</p>
+  }
+</section>
