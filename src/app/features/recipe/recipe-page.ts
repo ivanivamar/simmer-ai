@@ -14,6 +14,8 @@ import { AiStop } from '../generate/ai-stop';
 import { AiWorking, type ProgressRow, type RowState } from '../generate/ai-working';
 import { PromptField } from '../../shared/prompt-field/prompt-field';
 import { ChangeStore } from './change-store';
+import { KitchenStore } from '../pantry/kitchen-store';
+import type { Ingredient } from '../../core/recipes/recipe';
 import { AREA_BASE } from '../../core/layout/area-base';
 import {
   RecipesRepository,
@@ -48,6 +50,7 @@ export class RecipePage {
   private readonly toasts = inject(ToastService);
   private readonly base = inject(AREA_BASE);
   protected readonly change = inject(ChangeStore);
+  protected readonly kitchen = inject(KitchenStore);
   protected readonly changing = computed(() => this.change.status() !== 'idle');
   protected readonly answer = signal('');
 
@@ -99,6 +102,16 @@ export class RecipePage {
   protected goBack(): void {
     if (this.changing()) this.change.cancel();
     else this.back();
+  }
+
+  /** «+ Comprar»: a la lista, apuntando de qué receta viene. */
+  protected buy(ingredient: Ingredient): void {
+    this.kitchen.addToShopping({
+      name: ingredient.name,
+      quantity: ingredient.quantity,
+      unit: ingredient.unit,
+      recipeId: this.id(),
+    });
   }
 
   protected requestChange(): void {

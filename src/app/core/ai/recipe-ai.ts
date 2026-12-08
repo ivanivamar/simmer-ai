@@ -1,7 +1,14 @@
 import { inject, Service } from '@angular/core';
 import { ensureAppCheck } from '../firebase/app-check';
 import { FirebaseServices } from '../firebase/firebase';
+import type { Category } from '../pantry/pantry';
 import type { AiResponse, Recipe } from '../recipes/recipe';
+import {
+  buildCategorizePrompt,
+  CATEGORIZE_INSTRUCTION,
+  CATEGORIZE_SCHEMA,
+  parseCategories,
+} from './categorize';
 import { classifyAiError, RecipeAiError } from './ai-errors';
 import { parseAiResponse } from './parse-response';
 import { type GenerationProgress, readProgress } from './progress';
@@ -76,6 +83,7 @@ export interface RefineRecipeCall extends StreamCall {
 export class RecipeAi {
   private readonly app = inject(FirebaseServices).app;
   private modelPromise?: Promise<import('firebase/ai').GenerativeModel>;
+  private categoryModelPromise?: Promise<import('firebase/ai').GenerativeModel>;
 
   /** Esperas antes de reintentar cuando Gemini está saturado o falla el servidor. */
   retryDelays: readonly number[] = [2_000, 6_000];
@@ -98,6 +106,24 @@ export class RecipeAi {
       buildRefinePrompt(call.recipe, call.request, call.context, call.answers),
       call,
     );
+  }
+
+  /**
+   * Asigna una categoría de la despensa a cada ingrediente, en una sola
+   * llamada pequeña y sin streaming. Sin reintentos: si falla, la despensa
+   * vuelve a intentarlo más tarde.
+   */
+  async categorize(names: string[]): Promise<Category[]> {
+    if (names.length === 0) return [];
+    try {
+      const model = await this.categoryModel();
+      const result = await model.generateContent(buildCategorizePrompt(names), {
+        timeout: REQUEST_TIMEOUT_MS,
+      });
+      return parseCategories(result.response.text(), names.length);
+    } catch (error) {
+      throw this.report(error);
+    }
   }
 
   private async request(prompt: string, call: StreamCall): Promise<AiResponse> {
@@ -149,29 +175,49 @@ export class RecipeAi {
   }
 
   private model() {
-    this.modelPromise ??= (async () => {
-      // Carga diferida: el SDK de IA solo se descarga al pedir la primera receta.
-      const [{ getAI, getGenerativeModel, ThinkingLevel, GoogleAIBackend }, modelName] =
-        await Promise.all([import('firebase/ai'), this.modelName()]);
-      await ensureAppCheck(this.app);
-      const ai = getAI(this.app, { backend: new GoogleAIBackend() });
-      return getGenerativeModel(ai, {
-        model: modelName,
-        systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: RESPONSE_SCHEMA,
-          temperature: 0.9,
-          // Una receta no necesita razonamiento largo: pensar poco hace que
-          // empiece a escribir en segundos en vez de medio minuto.
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        },
-      });
-    })().catch((error) => {
-      this.modelPromise = undefined;
+    this.modelPromise ??= this.createModel(SYSTEM_INSTRUCTION, RESPONSE_SCHEMA, 0.9).catch(
+      (error) => {
+        this.modelPromise = undefined;
+        throw error;
+      },
+    );
+    return this.modelPromise;
+  }
+
+  private categoryModel() {
+    this.categoryModelPromise ??= this.createModel(
+      CATEGORIZE_INSTRUCTION,
+      CATEGORIZE_SCHEMA,
+      0,
+    ).catch((error) => {
+      this.categoryModelPromise = undefined;
       throw error;
     });
-    return this.modelPromise;
+    return this.categoryModelPromise;
+  }
+
+  private async createModel(
+    systemInstruction: string,
+    schema: Record<string, unknown>,
+    temperature: number,
+  ) {
+    // Carga diferida: el SDK de IA solo se descarga al usarlo por primera vez.
+    const [{ getAI, getGenerativeModel, ThinkingLevel, GoogleAIBackend }, modelName] =
+      await Promise.all([import('firebase/ai'), this.modelName()]);
+    await ensureAppCheck(this.app);
+    const ai = getAI(this.app, { backend: new GoogleAIBackend() });
+    return getGenerativeModel(ai, {
+      model: modelName,
+      systemInstruction,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: schema,
+        temperature,
+        // Ni una receta ni una clasificación necesitan razonamiento largo:
+        // pensar poco hace que responda en segundos en vez de medio minuto.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
+    });
   }
 
   private async modelName(): Promise<string> {

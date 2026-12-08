@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FakePreferences } from '../../../testing/fake-preferences';
+import { FakeKitchen } from '../../../testing/fake-kitchen';
 import { FakeRecipes } from '../../../testing/fake-recipes';
+import { KitchenStore } from '../pantry/kitchen-store';
 import { RecipeAi } from '../../core/ai/recipe-ai';
 import { PreferencesService } from '../../core/preferences/preferences-service';
 import { RecipesRepository } from '../../core/recipes/recipes-repository';
@@ -19,6 +21,7 @@ describe('RequestChips', () => {
         { provide: RecipeAi, useValue: {} },
         { provide: PreferencesService, useValue: new FakePreferences() },
         { provide: RecipesRepository, useValue: new FakeRecipes() },
+        { provide: KitchenStore, useValue: new FakeKitchen() },
       ],
     });
     const fixture = TestBed.createComponent(RequestChips);

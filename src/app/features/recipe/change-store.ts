@@ -9,6 +9,7 @@ import { diffRecipes } from '../../core/recipes/recipe-diff';
 import { RecipesRepository } from '../../core/recipes/recipes-repository';
 import type { StoredRecipe } from '../../core/recipes/stored-recipe';
 import { ToastService } from '../../shared/toast/toast-service';
+import { KitchenStore } from '../pantry/kitchen-store';
 
 export type ChangeStatus = 'idle' | 'working' | 'asking';
 
@@ -30,6 +31,7 @@ export class ChangeStore {
   private readonly prefs = inject(PreferencesService);
   private readonly repo = inject(RecipesRepository);
   private readonly toasts = inject(ToastService);
+  private readonly kitchen = inject(KitchenStore);
 
   /** Texto del campo «Pide un cambio». */
   readonly draft = signal('');
@@ -105,7 +107,7 @@ export class ChangeStore {
         recipe,
         request: this.currentRequest(),
         answers: this.currentAnswers(),
-        context: { preferences: this.prefs.preferences(), pantry: [] },
+        context: { preferences: this.prefs.preferences(), pantry: this.kitchen.pantryNames() },
         onProgress: (progress) => this.currentProgress.set(progress),
         signal: abort.signal,
       });

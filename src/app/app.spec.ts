@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FakeAuth } from '../testing/fake-auth';
+import { FakeKitchen } from '../testing/fake-kitchen';
 import { FakePreferences } from '../testing/fake-preferences';
 import { FakeRecipes } from '../testing/fake-recipes';
 import { routes } from './app.routes';
@@ -12,6 +13,7 @@ import { PreferencesService } from './core/preferences/preferences-service';
 import { RecipesRepository } from './core/recipes/recipes-repository';
 import { GenerationStore } from './features/generate/generation-store';
 import { OwnerArea } from './features/owner/owner-area';
+import { KitchenStore } from './features/pantry/kitchen-store';
 
 describe('rutas de la app', () => {
   let auth: FakeAuth;
@@ -28,6 +30,7 @@ describe('rutas de la app', () => {
           { provide: PreferencesService, useValue: new FakePreferences() },
           { provide: RecipesRepository, useValue: new FakeRecipes() },
           { provide: RecipeAi, useValue: {} },
+          { provide: KitchenStore, useValue: new FakeKitchen() },
           GenerationStore,
         ],
       },
@@ -92,11 +95,16 @@ describe('rutas de la app', () => {
 
     it('marca la sección actual en las pestañas', async () => {
       const harness = await RouterTestingHarness.create('/despensa/compra');
-      const current = harness.routeNativeElement?.querySelectorAll('[aria-current="page"]');
-      expect([...(current ?? [])].map((a) => a.textContent?.trim())).toEqual([
+      const current = (selector: string) =>
+        [...(harness.routeNativeElement?.querySelectorAll(selector) ?? [])].map((a) =>
+          a.textContent?.trim(),
+        );
+      // La sección en la barra superior y en las pestañas; la lista, en el selector.
+      expect(current('nav[aria-label="Secciones"] [aria-current="page"]')).toEqual([
         'Despensa',
         'Despensa',
       ]);
+      expect(current('app-kitchen-header [aria-current="page"]')).toEqual(['Compra']);
     });
 
     it('no vuelve a mostrar la pantalla de entrada', async () => {

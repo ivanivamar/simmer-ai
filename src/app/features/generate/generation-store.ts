@@ -9,6 +9,7 @@ import { PreferencesService } from '../../core/preferences/preferences-service';
 import type { AiQuestion } from '../../core/recipes/recipe';
 import { RecipesRepository } from '../../core/recipes/recipes-repository';
 import { ToastService } from '../../shared/toast/toast-service';
+import { KitchenStore } from '../pantry/kitchen-store';
 
 export type GenerationStatus = 'idle' | 'generating' | 'asking' | 'saving';
 
@@ -32,6 +33,7 @@ export class GenerationStore {
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
   private readonly base = inject(AREA_BASE);
+  private readonly kitchen = inject(KitchenStore);
 
   /** Texto del campo de petición, compartido por todas las pantallas. */
   readonly draft = signal('');
@@ -100,7 +102,7 @@ export class GenerationStore {
         answers: this.currentAnswers(),
         context: {
           preferences: this.prefs.preferences(),
-          pantry: [],
+          pantry: this.kitchen.pantryNames(),
           ...(await this.recipes.history()),
         },
         onProgress: (progress) => this.currentProgress.set(progress),

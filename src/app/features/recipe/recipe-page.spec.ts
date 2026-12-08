@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { FakeKitchen } from '../../../testing/fake-kitchen';
 import { FakeRecipes } from '../../../testing/fake-recipes';
+import { KitchenStore } from '../pantry/kitchen-store';
 import { RecipeAiError } from '../../core/ai/ai-errors';
 import { RecipeAi } from '../../core/ai/recipe-ai';
 import { DEFAULT_PREFERENCES } from '../../core/preferences/preferences';
@@ -19,6 +21,7 @@ describe('RecipePage', () => {
 
   let recipes: FakeRecipes;
   let navigate: ReturnType<typeof vi.spyOn>;
+  let kitchen: FakeKitchen;
   let refine: ReturnType<typeof vi.fn<() => Promise<AiResponse>>>;
 
   /** «Más picante y sin leche de coco», como en la maqueta. */
@@ -32,12 +35,14 @@ describe('RecipePage', () => {
 
   async function render() {
     recipes = new FakeRecipes();
+    kitchen = new FakeKitchen();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: RecipesRepository, useValue: recipes },
         { provide: RecipeAi, useValue: { refineRecipe: refine } },
         { provide: PreferencesService, useValue: { preferences: () => DEFAULT_PREFERENCES } },
+        { provide: KitchenStore, useValue: kitchen },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -136,7 +141,10 @@ describe('RecipePage', () => {
     more.click();
     await fixture.whenStable();
     const rows = [...el.querySelectorAll('.ingredients li')].map((li) =>
-      [...li.children].map((cell) => cell.textContent!.trim()).join(' | '),
+      [...li.children]
+        .filter((cell) => !cell.classList.contains('buy'))
+        .map((cell) => cell.textContent!.trim())
+        .join(' | '),
     );
     expect(rows).toEqual([
       'Pechuga de pollo | 400 g',
@@ -225,5 +233,40 @@ describe('RecipePage', () => {
     await askForChange(fixture, el);
     expect(recipes.applyChange).not.toHaveBeenCalled();
     expect(TestBed.inject(ToastService).current()?.title).toBe('Simmer no ha cambiado nada');
+  });
+
+  it('marca lo que falta de la despensa y lo manda a la compra', async () => {
+    const { fixture, el, id } = await render();
+    kitchen.pantryList.set([
+      { id: 'p1', name: 'Arroz', nameKey: 'arroz basmati', category: 'dry', createdAt: null },
+    ]);
+    kitchen.shoppingList.set([
+      {
+        id: 's1',
+        name: 'Cebolla',
+        nameKey: 'cebolla',
+        quantity: 1,
+        unit: 'ud',
+        checked: false,
+        sourceRecipeIds: [],
+        createdAt: null,
+      },
+    ]);
+    await fixture.whenStable();
+
+    const row = (name: string) =>
+      [...el.querySelectorAll('.ingredients li')].find((li) => li.textContent?.includes(name))!;
+    expect(row('Arroz basmati').querySelector('.buy')).toBeNull();
+    expect(row('Leche de coco').querySelector('.buy')).not.toBeNull();
+
+    el.querySelector<HTMLButtonElement>('[aria-label="Más raciones"]')!.click();
+    await fixture.whenStable();
+    row('Pechuga de pollo').querySelector<HTMLButtonElement>('.buy')!.click();
+    expect(kitchen.addToShopping).toHaveBeenCalledWith({
+      name: 'Pechuga de pollo',
+      quantity: 600,
+      unit: 'g',
+      recipeId: id,
+    });
   });
 });

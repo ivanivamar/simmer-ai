@@ -1,0 +1,57 @@
+<app-kitchen-header current="pantry" [count]="count()" />
+
+<app-add-field
+  placeholder="Añade un ingrediente…"
+  label="Añade un ingrediente a la despensa"
+  [suggestions]="suggestions()"
+  (added)="add($event)"
+/>
+
+@if (kitchen.pantry(); as items) {
+  @if (items.length === 0) {
+    <app-empty-state
+      title="Tu despensa está vacía"
+      text="Añade lo que tengas en casa. Simmer lo tendrá en cuenta al proponerte recetas, pero no se limitará a ello."
+    >
+      @for (name of startersLeft(); track name) {
+        <button appChip (click)="add(name)"><app-icon name="add" [size]="18" />{{ name }}</button>
+      }
+    </app-empty-state>
+  } @else {
+    <div class="filters" role="group" aria-label="Filtrar por categoría">
+      <button appChip [selected]="filter() === null" (click)="filter.set(null)">Todo</button>
+      @for (category of categories; track category.value) {
+        <button
+          appChip
+          [selected]="filter() === category.value"
+          (click)="filter.set(category.value)"
+        >
+          {{ category.label }}
+        </button>
+      }
+    </div>
+
+    @if (!desktop()) {
+      <p class="hint">
+        Desliza una fila: a la derecha va a la compra, a la izquierda se quita. También puedes
+        tocarla.
+      </p>
+    }
+
+    <ul class="list" aria-label="Ingredientes de la despensa">
+      @for (item of shown(); track item.id) {
+        <li
+          app-pantry-row
+          [item]="item"
+          [desktop]="desktop()"
+          (buy)="kitchen.pantryToShopping(item)"
+          (remove)="kitchen.removeFromPantry(item)"
+        ></li>
+      } @empty {
+        <li class="none">No hay ingredientes en esta categoría.</li>
+      }
+    </ul>
+  }
+} @else {
+  <p class="hint" aria-live="polite">Cargando tu despensa…</p>
+}

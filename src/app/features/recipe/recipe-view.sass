@@ -141,6 +141,36 @@ ul
 .name
   flex-grow: 1
 
+// Lo que falta de la despensa: la zona que se toca mide 44 px; la píldora, menos.
+.buy
+  height: var(--touch-min)
+  flex-shrink: 0
+  padding: 0
+  border: none
+  border-radius: var(--radius-pill)
+  background: none
+  display: flex
+  align-items: center
+  cursor: pointer
+  +states.veiled
+
+.pill
+  padding: 5px 10px
+  border-radius: var(--radius-pill)
+  background: var(--panel-ink)
+  color: var(--panel)
+  font-size: 12px
+  font-weight: 700
+
+.listed
+  flex-shrink: 0
+  display: flex
+  align-items: center
+  gap: 4px
+  font-size: 12px
+  font-weight: 700
+  color: var(--panel-ink-muted)
+
 // Marcas tras un cambio de Simmer
 .removed
   color: var(--panel-ink-muted)
@@ -174,6 +204,7 @@ s
   +states.veiled
 
 .amount
+  min-width: 58px
   text-align: right
   font-weight: 800
   white-space: nowrap

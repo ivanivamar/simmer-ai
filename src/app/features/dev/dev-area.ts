@@ -8,7 +8,15 @@ import { AREA_BASE } from '../../core/layout/area-base';
 import { fromStored, type Preferences } from '../../core/preferences/preferences';
 import { PreferencesService } from '../../core/preferences/preferences-service';
 import { type AiResponse, type Recipe, recipeOf } from '../../core/recipes/recipe';
-import { searchTextOf } from '../../core/recipes/normalize';
+import {
+  type Category,
+  cleanName,
+  type PantryItem,
+  type ShoppingItem,
+  type ShoppingWrite,
+} from '../../core/pantry/pantry';
+import { type NewPantryItem, PantryRepository } from '../../core/pantry/pantry-repository';
+import { ingredientKey, searchTextOf } from '../../core/recipes/normalize';
 import {
   RecipesRepository,
   type RecipePatch,
@@ -18,6 +26,7 @@ import type { StoredRecipe } from '../../core/recipes/stored-recipe';
 import { ConfirmHost } from '../../shared/confirm/confirm-host';
 import { ToastHost } from '../../shared/toast/toast-host';
 import { GenerationStore } from '../generate/generation-store';
+import { KitchenStore } from '../pantry/kitchen-store';
 import { SAMPLE_RECIPE } from './sample-recipe';
 
 /**
@@ -125,6 +134,78 @@ class DevRecipes {
   }
 }
 
+class DevPantry {
+  private readonly pantry = signal<PantryItem[]>([]);
+  private readonly shopping = signal<ShoppingItem[]>([]);
+  private created = 0;
+
+  watchPantry() {
+    return computed(() => [...this.pantry()].sort((a, b) => a.nameKey.localeCompare(b.nameKey)));
+  }
+
+  watchShopping() {
+    return this.shopping.asReadonly();
+  }
+
+  async addToPantry(items: NewPantryItem[]) {
+    const now = new Date();
+    this.pantry.update((l) => [
+      ...l,
+      ...items.map((item) => ({
+        id: `p-${++this.created}`,
+        name: cleanName(item.name),
+        nameKey: ingredientKey(item.name),
+        category: item.category ?? null,
+        createdAt: now,
+      })),
+    ]);
+  }
+
+  async removeFromPantry(id: string) {
+    this.pantry.update((l) => l.filter((i) => i.id !== id));
+  }
+
+  async setCategories(categories: Map<string, Category>) {
+    this.pantry.update((l) =>
+      l.map((i) => ({ ...i, category: categories.get(i.id) ?? i.category })),
+    );
+  }
+
+  async writeShopping(write: ShoppingWrite) {
+    if (write.kind === 'create') {
+      const item = { ...write.item, id: `s-${++this.created}`, createdAt: new Date() };
+      this.shopping.update((l) => [...l, item]);
+    } else {
+      this.shopping.update((l) => l.map((i) => (i.id === write.id ? { ...i, ...write.patch } : i)));
+    }
+  }
+
+  async setChecked(id: string, checked: boolean) {
+    this.shopping.update((l) => l.map((i) => (i.id === id ? { ...i, checked } : i)));
+  }
+
+  async removeFromShopping(id: string) {
+    this.shopping.update((l) => l.filter((i) => i.id !== id));
+  }
+
+  async stash(bought: ShoppingItem[], pantry: PantryItem[]) {
+    const have = new Set(pantry.map((i) => i.nameKey));
+    await this.addToPantry(
+      bought.filter((i) => !have.has(i.nameKey)).map((i) => ({ name: i.name })),
+    );
+    const ids = new Set(bought.map((i) => i.id));
+    this.shopping.update((l) => l.filter((i) => !ids.has(i.id)));
+  }
+}
+
+/** Clasificación ficticia por palabras clave; lo demás va a «Despensa seca». */
+const DEV_CATEGORIES: [RegExp, Category][] = [
+  [/sal|aceite|azucar|vinagre/, 'basics'],
+  [/leche|huevo|queso|mantequilla|pollo|carne|pescado|yogur|nata|parmesano/, 'fridge'],
+  [/curry|comino|pimenton|oregano|canela|pimienta|especia/, 'spices'],
+  [/tomate|cebolla|ajo|patata|limon|pimiento|zanahoria|guindilla|lechuga|fruta/, 'produce'],
+];
+
 const wait = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const timer = setTimeout(resolve, ms);
@@ -153,6 +234,13 @@ class DevRecipeAi {
       call.onProgress?.(readProgress(json.slice(0, i)));
     }
     return { type: 'recipe', recipe: SAMPLE_RECIPE };
+  }
+
+  async categorize(names: string[]): Promise<Category[]> {
+    await wait(500);
+    return names.map(
+      (name) => DEV_CATEGORIES.find(([pattern]) => pattern.test(ingredientKey(name)))?.[1] ?? 'dry',
+    );
   }
 
   /**
@@ -209,6 +297,8 @@ class DevRecipeAi {
     { provide: PreferencesService, useClass: DevPreferences },
     { provide: RecipesRepository, useClass: DevRecipes },
     { provide: RecipeAi, useClass: DevRecipeAi },
+    { provide: PantryRepository, useClass: DevPantry },
+    KitchenStore,
     GenerationStore,
   ],
 })

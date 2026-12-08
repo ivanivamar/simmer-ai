@@ -1,0 +1,128 @@
+@use 'states'
+
+:host
+  position: relative
+  display: block
+  margin: 0 calc(-1 * var(--space-5))
+  overflow: hidden
+  touch-action: pan-y
+  user-select: none
+
+:host(.row--desktop)
+  margin: 0
+
+// Lo que asoma al deslizar
+.behind
+  position: absolute
+  inset: 0
+  padding: 0 var(--space-5)
+  color: #fff
+  display: flex
+  align-items: center
+
+.behind--buy
+  background: var(--swipe-buy)
+
+.behind--remove
+  background: var(--swipe-remove)
+  justify-content: flex-end
+
+.behind-icon
+  width: var(--touch-min)
+  height: var(--touch-min)
+  border-radius: var(--radius-row)
+  background: rgb(255 255 255 / 16%)
+  display: flex
+  align-items: center
+  justify-content: center
+
+.front
+  position: relative
+  min-height: 66px
+  padding: 0 var(--space-5)
+  background: var(--ground)
+  display: flex
+  align-items: center
+  gap: var(--space-2)
+  transition: transform 0.2s ease
+
+  :host(.row--desktop) &
+    padding: 0 4px
+
+.front--dragging
+  transition: none
+
+// Separador entre filas: va en la parte que se mueve, como en la maqueta.
+.front::before
+  content: ''
+  position: absolute
+  top: 0
+  left: var(--space-5)
+  right: var(--space-5)
+  border-top: 1px solid var(--line)
+
+  :host(:first-child) &
+    display: none
+
+  :host(.row--desktop) &
+    left: 0
+    right: 0
+
+.main
+  flex-grow: 1
+  min-width: 0
+  align-self: stretch
+  padding: 0
+  border: none
+  background: none
+  color: var(--ink)
+  display: flex
+  flex-direction: column
+  align-items: flex-start
+  justify-content: center
+  gap: 5px
+  text-align: left
+  cursor: pointer
+
+  :host(.row--desktop) &
+    flex-direction: row
+    align-items: center
+    justify-content: flex-start
+    gap: var(--space-4)
+    cursor: default
+
+.name
+  font-size: 16px
+  font-weight: 600
+
+.pending
+  font-size: 12px
+  font-weight: 600
+  color: var(--ink-muted)
+
+.actions
+  display: flex
+  gap: 6px
+
+.action
+  height: var(--touch-min)
+  min-width: var(--touch-min)
+  padding: 0 12px
+  border: none
+  border-radius: var(--radius-pill)
+  background: var(--surface)
+  color: var(--ink)
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 6px
+  font-size: 14px
+  font-weight: 700
+  cursor: pointer
+  +states.veiled
+
+  :host(.row--desktop) &
+    padding: 0
+
+.action--remove
+  color: #ff8f87

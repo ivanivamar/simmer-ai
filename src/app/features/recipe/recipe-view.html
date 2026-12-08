@@ -68,6 +68,18 @@
             {{ item.name }}
           }
         </span>
+        @if (item.stock === 'buy') {
+          <button
+            type="button"
+            class="buy"
+            [attr.aria-label]="'Añadir ' + item.name + ' a la compra'"
+            (click)="buyIngredient(item.ingredient)"
+          >
+            <span class="pill">+ Comprar</span>
+          </button>
+        } @else if (item.stock === 'listed') {
+          <span class="listed"><app-icon name="check" [size]="16" />En la lista</span>
+        }
         @switch (item.mark) {
           @case ('removed') {
             <span class="mark">Quitado</span>

@@ -65,7 +65,10 @@
               [recipe]="recipe"
               [previous]="recipe.lastChange?.previous ?? null"
               [rating]="recipe.rating"
+              [inPantry]="kitchen.pantry() ? kitchen.inPantry() : null"
+              [inShopping]="kitchen.inShopping()"
               (rate)="rate($event)"
+              (buy)="buy($event)"
             >
               @if (recipe.lastChange; as lastChange) {
                 <div after-image class="change" role="group" aria-label="Último cambio">

@@ -1,0 +1,51 @@
+@use 'states'
+
+.field
+  box-sizing: border-box
+  height: 52px
+  padding: 0 4px 0 18px
+  border: 1px solid var(--line)
+  border-radius: var(--radius-pill)
+  display: flex
+  align-items: center
+  gap: 10px
+  +states.transition
+
+  @media (hover: hover)
+    &:hover
+      box-shadow: 0 0 0 1.5px rgb(255 255 255 / 18%)
+
+  &:focus-within
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 45%)
+
+input
+  flex-grow: 1
+  min-width: 0
+  border: none
+  outline: none
+  background: none
+  color: var(--ink)
+  font-size: 15px
+  font-weight: 500
+
+  &::placeholder
+    color: var(--ink-muted)
+
+button
+  width: var(--touch-min)
+  height: var(--touch-min)
+  flex-shrink: 0
+  padding: 0
+  border: none
+  border-radius: 50%
+  background: var(--ink)
+  color: var(--ground)
+  display: flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  +states.veiled(0.94)
+
+  &:disabled
+    opacity: 0.4
+    cursor: default

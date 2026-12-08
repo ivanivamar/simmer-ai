@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { FakeKitchen } from '../../../testing/fake-kitchen';
 import { FakePreferences } from '../../../testing/fake-preferences';
+import { KitchenStore } from '../pantry/kitchen-store';
 import { FakeRecipes } from '../../../testing/fake-recipes';
 import { RecipeAiError } from '../../core/ai/ai-errors';
 import { RecipeAi, type GenerateRecipeCall } from '../../core/ai/recipe-ai';
@@ -34,6 +36,7 @@ describe('GenerationStore', () => {
         { provide: RecipeAi, useValue: { generateRecipe: generate } },
         { provide: PreferencesService, useValue: new FakePreferences() },
         { provide: RecipesRepository, useValue: recipes },
+        { provide: KitchenStore, useValue: new FakeKitchen() },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

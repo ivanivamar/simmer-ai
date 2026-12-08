@@ -138,14 +138,14 @@ Decidido: «Ver los 6 ingredientes» despliega la lista en el sitio (pregunta ab
 
 ## Fase 4 — Despensa y compra
 
-1. Completar la normalización para `nameKey` (singular y plural, tildes, espacios) con tests: «Tomates» y «tomate» deben coincidir.
-2. Construir la **Despensa**: alta, borrado y autocompletado con ingredientes ya usados.
-3. Añadir la llamada a la IA que asigna categoría a varios ingredientes a la vez. Sin conexión, el ingrediente se guarda sin categoría y se asigna al volver.
-4. Añadir los chips de filtro y las acciones de cada fila: deslizar en la disposición móvil (con una alternativa sin gesto) y botones en la de escritorio.
-5. En la página de receta, calcular qué ingredientes faltan comparando con la despensa y mostrar «+ Comprar».
-6. Construir la **Compra**: alta manual, fusión de duplicados cuando coinciden `nameKey` y unidad, marcado, grupo «En el carro» y traspaso a la despensa.
-7. Incluir la despensa en el contexto de la IA, con la instrucción de que no limita, y conectar la sugerencia «Con lo que tengo».
-8. Añadir los estados vacíos de ambas listas.
+1. ✓ Completar la normalización para `nameKey` (singular y plural, tildes, espacios) con tests: «Tomates» y «tomate» deben coincidir. Se reutiliza `ingredientKey` de la fase 3.
+2. ✓ Construir la **Despensa**: alta, borrado y autocompletado con ingredientes ya usados. El autocompletado es la lista nativa del navegador (`datalist`) con los ingredientes de tus recetas que aún no tienes.
+3. ✓ Añadir la llamada a la IA que asigna categoría a varios ingredientes a la vez. Sin conexión, el ingrediente se guarda sin categoría y se asigna al volver. Las altas seguidas se agrupan en una sola llamada (espera de 800 ms). Si falla, se reintenta con el evento `online`.
+4. ✓ Añadir los chips de filtro y las acciones de cada fila: deslizar en la disposición móvil (con una alternativa sin gesto) y botones en la de escritorio. La alternativa sin gesto es tocar la fila: enseña «Comprar» y «Quitar». Quitar se puede deshacer desde el aviso.
+5. ✓ En la página de receta, calcular qué ingredientes faltan comparando con la despensa y mostrar «+ Comprar». La despensa cubre también las variedades («arroz» vale para «arroz basmati», pero «leche» no vale para «leche de coco»). Lo que ya está en la lista sale como «En la lista».
+6. ✓ Construir la **Compra**: alta manual, fusión de duplicados cuando coinciden `nameKey` y unidad, marcado, grupo «En el carro» y traspaso a la despensa. Cada fila tiene además una × para quitarla. Debajo del nombre aparece la receta de la que viene.
+7. ✓ Incluir la despensa en el contexto de la IA, con la instrucción de que no limita, y conectar la sugerencia «Con lo que tengo». La despensa también va en el contexto al pedir un cambio sobre una receta.
+8. ✓ Añadir los estados vacíos de ambas listas. La despensa vacía ofrece básicos con un toque. «Ver la semana» lleva a la sección Semana, que llega en la fase 5.
 
 **Comprobación:** **[Iván]** recorres el ciclo completo: una receta marca lo que falta, lo mandas a la compra, lo marcas como comprado, pasa a la despensa y la receta deja de pedirlo. Lo que haces en el móvil aparece en el PC.
 

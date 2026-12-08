@@ -1,0 +1,76 @@
+<app-kitchen-header current="shopping" [count]="count()" />
+
+<app-add-field
+  placeholder="Añade algo a la lista…"
+  label="Añade un artículo a la lista de la compra"
+  [suggestions]="suggestions()"
+  (added)="add($event)"
+/>
+
+<ng-template #rowTemplate let-row>
+  <li class="row" [class.row--done]="row.item.checked">
+    <button
+      type="button"
+      class="toggle"
+      [attr.aria-pressed]="row.item.checked"
+      (click)="kitchen.toggle(row.item)"
+    >
+      <span class="check" aria-hidden="true">
+        @if (row.item.checked) {
+          <app-icon name="check" [size]="18" />
+        }
+      </span>
+      <span class="text">
+        <span class="name">{{ row.item.name }}</span>
+        @if (row.source) {
+          <span class="source">{{ row.source }}</span>
+        }
+      </span>
+      @if (row.amount) {
+        <span class="amount">{{ row.amount }}</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="remove"
+      [attr.aria-label]="'Quitar ' + row.item.name + ' de la lista'"
+      (click)="kitchen.removeFromShopping(row.item)"
+    >
+      <app-icon name="close" [size]="18" />
+    </button>
+  </li>
+</ng-template>
+
+@if (kitchen.shopping(); as items) {
+  @if (items.length === 0) {
+    <app-empty-state
+      title="No hay nada que comprar"
+      text="Lo que falte de una receta aparece aquí al pulsar «+ Comprar». También puedes añadirlo a mano."
+    >
+      <a class="link" [routerLink]="base + '/semana'">Ver la semana</a>
+    </app-empty-state>
+  } @else {
+    @if (pending().length > 0) {
+      <ul class="list" aria-label="Por comprar">
+        @for (row of pending(); track row.item.id) {
+          <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: row }" />
+        }
+      </ul>
+    }
+    @if (cart().length > 0) {
+      <section class="cart" aria-labelledby="en-el-carro">
+        <h2 id="en-el-carro">En el carro · {{ cart().length }}</h2>
+        <ul class="list">
+          @for (row of cart(); track row.item.id) {
+            <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: row }" />
+          }
+        </ul>
+        <button type="button" class="stash" (click)="kitchen.stash()">
+          Pasar lo comprado a la despensa
+        </button>
+      </section>
+    }
+  }
+} @else {
+  <p class="hint" aria-live="polite">Cargando la lista…</p>
+}

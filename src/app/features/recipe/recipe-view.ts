@@ -8,7 +8,14 @@ import {
   viewChildren,
 } from '@angular/core';
 import { formatQuantity, scaleQuantity } from '../../core/recipes/quantities';
-import { DIFFICULTY_LABEL, type Recipe, totalMinutes } from '../../core/recipes/recipe';
+import { hasIngredient } from '../../core/pantry/pantry';
+import { ingredientKey } from '../../core/recipes/normalize';
+import {
+  DIFFICULTY_LABEL,
+  type Ingredient,
+  type Recipe,
+  totalMinutes,
+} from '../../core/recipes/recipe';
 import { diffRecipes } from '../../core/recipes/recipe-diff';
 import { Icon } from '../../shared/icon/icon';
 
@@ -22,6 +29,9 @@ export type Rating = -1 | 0 | 1;
 
 /** Marca de un ingrediente tras un cambio de Simmer. */
 export type IngredientMark = 'removed' | 'new' | 'changed' | null;
+
+/** Si hay que comprar un ingrediente: falta, ya está en la lista o se tiene. */
+export type Stock = 'buy' | 'listed' | 'have' | null;
 
 /**
  * Contenido del panel de una receta: imagen, ingredientes y pasos. Con
@@ -41,6 +51,12 @@ export class RecipeView {
   readonly rate = output<Rating>();
   /** Versión anterior al último cambio, para marcar las diferencias. */
   readonly previous = input<Recipe | null>(null);
+  /** Claves de lo que hay en la despensa; null no marca nada que comprar. */
+  readonly inPantry = input<Set<string> | null>(null);
+  /** Claves de lo que ya está en la lista de la compra. */
+  readonly inShopping = input<Set<string>>(new Set());
+  /** «+ Comprar»: el ingrediente con la cantidad de las raciones elegidas. */
+  readonly buy = output<Ingredient>();
 
   private readonly diff = computed(() => {
     const previous = this.previous();
@@ -67,7 +83,16 @@ export class RecipeView {
     const rows =
       this.diff()?.ingredients ??
       r.ingredients.map((ingredient) => ({ kind: 'same' as const, ingredient }));
+    const pantry = this.inPantry();
+    const shopping = this.inShopping();
+    const stock = (ingredient: Ingredient): Stock => {
+      if (!pantry) return null;
+      const key = ingredientKey(ingredient.name);
+      return hasIngredient(pantry, key) ? 'have' : shopping.has(key) ? 'listed' : 'buy';
+    };
     return rows.map((row) => ({
+      ingredient: row.ingredient,
+      stock: row.kind === 'removed' ? null : stock(row.ingredient),
       name: row.ingredient.name,
       amount: amount(row.ingredient.quantity, row.ingredient.unit),
       mark: (row.kind === 'same' ? null : row.kind) as IngredientMark,
@@ -88,6 +113,14 @@ export class RecipeView {
 
   protected readonly currentStep = signal(0);
   private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
+
+  protected buyIngredient(ingredient: Ingredient): void {
+    const r = this.recipe();
+    this.buy.emit({
+      ...ingredient,
+      quantity: scaleQuantity(ingredient.quantity, r.servings, this.servings()),
+    });
+  }
 
   protected changeServings(delta: number): void {
     this.chosenServings.set(

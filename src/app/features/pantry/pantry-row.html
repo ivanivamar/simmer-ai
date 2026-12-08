@@ -1,0 +1,59 @@
+@if (dx() > 0) {
+  <div class="behind behind--buy" aria-hidden="true">
+    <span class="behind-icon"><app-icon name="shopping_cart" /></span>
+  </div>
+} @else if (dx() < 0) {
+  <div class="behind behind--remove" aria-hidden="true">
+    <span class="behind-icon"><app-icon name="delete" /></span>
+  </div>
+}
+<div
+  class="front"
+  [class.front--dragging]="dragging()"
+  [style.transform]="dx() ? 'translateX(' + dx() + 'px)' : null"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up()"
+  (pointercancel)="up()"
+>
+  <button
+    type="button"
+    class="main"
+    [attr.aria-expanded]="desktop() ? null : open()"
+    [attr.tabindex]="desktop() ? -1 : null"
+    (click)="tap()"
+  >
+    <span class="name">{{ item().name }}</span>
+    @if (category(); as category) {
+      <app-tag [color]="category.color">{{ category.label }}</app-tag>
+    } @else {
+      <span class="pending">Sin categoría</span>
+    }
+  </button>
+  @if (desktop() || open()) {
+    <div class="actions">
+      <button
+        type="button"
+        class="action"
+        [attr.aria-label]="'Mandar ' + item().name + ' a la compra'"
+        (click)="buy.emit()"
+      >
+        <app-icon name="shopping_cart" [size]="20" />
+        @if (!desktop()) {
+          <span>Comprar</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="action action--remove"
+        [attr.aria-label]="'Quitar ' + item().name + ' de la despensa'"
+        (click)="remove.emit()"
+      >
+        <app-icon name="delete" [size]="20" />
+        @if (!desktop()) {
+          <span>Quitar</span>
+        }
+      </button>
+    </div>
+  }
+</div>
