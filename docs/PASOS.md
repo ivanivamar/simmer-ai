@@ -114,15 +114,15 @@ Decidido: la receta generada se guarda sola al terminar (pregunta abierta 2 del 
 
 ## Fase 2 — Recetas guardadas
 
-Antes de empezar, **[Iván]** decide la pregunta abierta 5: qué hace «Ver los 6 ingredientes».
+Decidido: «Ver los 6 ingredientes» despliega la lista en el sitio (pregunta abierta 5 del plan).
 
-1. Crear el repositorio de recetas: lista en tiempo real, lectura, actualización y borrado.
-2. Escribir la función de normalización de texto (minúsculas, sin tildes) con tests y usarla para generar `searchText` al guardar. La misma servirá para `nameKey` en la fase 4.
-3. Construir el **Inicio** con la cuadrícula y su estado vacío. El bloque «Hoy toca» queda oculto hasta la fase 5.
-4. Construir la **Receta guardada**: panel claro, selector de raciones con cantidades recalculadas al mostrar, favorita y valoración.
-5. Añadir el menú de opciones y el borrado con su diálogo de confirmación.
-6. Construir la **Búsqueda** filtrando en memoria, con sus pantallas de resultados y de sin resultados.
-7. Incluir en el contexto de la IA los títulos recientes, las favoritas, las valoraciones y las preferencias por defecto.
+1. ✓ Crear el repositorio de recetas: lista en tiempo real, lectura, actualización y borrado.
+2. ✓ Escribir la función de normalización de texto (minúsculas, sin tildes) con tests y usarla para generar `searchText` al guardar. La misma servirá para `nameKey` en la fase 4.
+3. ✓ Construir el **Inicio** con la cuadrícula y su estado vacío. El bloque «Hoy toca» queda oculto hasta la fase 5. La cuadrícula enseña todas las recetas; el enlace «Ver las N» de la maqueta no hace falta mientras no haya un tope.
+4. ✓ Construir la **Receta guardada**: panel claro, selector de raciones con cantidades recalculadas al mostrar, favorita y valoración. Con más de cinco ingredientes se ven cuatro y «Ver los N ingredientes» despliega el resto. Mantiene la cabecera de las pantallas de foco; la cabecera con la imagen a sangre de la maqueta llega con las imágenes en la fase 6.
+5. ✓ Añadir el menú de opciones y el borrado con su diálogo de confirmación. De momento el menú solo tiene «Eliminar la receta»; el resto de opciones llegan con sus fases.
+6. ✓ Construir la **Búsqueda** filtrando en memoria, con sus pantallas de resultados y de sin resultados.
+7. ✓ Incluir en el contexto de la IA los títulos recientes, las favoritas, las valoraciones y las preferencias por defecto.
 
 **Comprobación:** **[Iván]** buscas por título, por cocina y por ingrediente; cambiar las raciones no modifica la receta guardada; tras generar varias recetas seguidas, la IA no repite platos.
 
@@ -225,7 +225,7 @@ Puede adelantarse en cuanto la fase 0 esté desplegada.
 | Decisión | Antes de |
 |---|---|
 | Cuándo se guarda una receta generada | Fase 1 |
-| Qué hace «Ver los 6 ingredientes» | Fase 2 |
+| ~~Qué hace «Ver los 6 ingredientes»~~ Decidido: desplegar en el sitio | Fase 2 |
 | Cómo se genera el menú semanal | Fase 5 |
 | Imagen para todas las recetas o solo las guardadas | Fase 6 |
 | Preguntar a Simmer en el modo cocina | Fase 6 |

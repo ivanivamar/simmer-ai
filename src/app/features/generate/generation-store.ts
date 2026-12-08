@@ -101,9 +101,7 @@ export class GenerationStore {
         context: {
           preferences: this.prefs.preferences(),
           pantry: [],
-          recentTitles: await this.recipes.recentTitles(),
-          likedTitles: [],
-          dislikedTitles: [],
+          ...(await this.recipes.history()),
         },
         onProgress: (progress) => this.currentProgress.set(progress),
         signal: abort.signal,

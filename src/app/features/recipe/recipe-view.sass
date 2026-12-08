@@ -53,6 +53,43 @@ h1
   line-height: 22px
   color: #3a3a42
 
+// Valoración
+.rating
+  margin: 0 10px
+  padding: 6px 6px 6px 16px
+  border-radius: 20px
+  background: var(--panel-soft)
+  display: flex
+  align-items: center
+  gap: 6px
+
+  span
+    flex-grow: 1
+    font-size: 15px
+    font-weight: 600
+
+  button
+    width: var(--touch-min)
+    height: var(--touch-min)
+    flex-shrink: 0
+    padding: 0
+    border: none
+    border-radius: 50%
+    background: var(--panel)
+    color: var(--panel-ink)
+    display: flex
+    align-items: center
+    justify-content: center
+    cursor: pointer
+    +states.veiled
+
+    &[aria-pressed='true']
+      background: var(--panel-ink)
+      color: var(--panel)
+
+  @media (min-width: 720px)
+    margin: 0 12px
+
 h2
   +type.section
   margin: 0
@@ -104,6 +141,23 @@ ul
 .name
   flex-grow: 1
 
+// «Ver los 6 ingredientes»: despliega la lista en el sitio.
+.more
+  width: 100%
+  min-height: var(--touch-min)
+  padding: 0
+  border: none
+  border-top: 1px solid var(--panel-line)
+  background: none
+  color: var(--panel-ink)
+  display: flex
+  align-items: center
+  font-size: 14px
+  font-weight: 700
+  text-align: left
+  cursor: pointer
+  +states.veiled
+
 .amount
   text-align: right
   font-weight: 800
@@ -153,7 +207,8 @@ ul
   display: flex
   gap: 10px
   padding: 3px var(--space-6) 3px 3px
-  margin: -3px
+  // Sitio para el anillo de foco, sin pasarse por la derecha del panel.
+  margin: -3px 0 -3px -3px
   overflow-x: auto
   scroll-snap-type: x mandatory
   scrollbar-width: none

@@ -373,7 +373,7 @@ Notas sobre el orden:
 2. ~~¿Cuándo se guarda una receta generada?~~ Decidido: se guarda sola al terminar.
 3. ¿Se mantiene la función de preguntar a Simmer durante el modo cocina? Si se mantiene, falta diseñar la respuesta.
 4. ~~El botón «Continuar con Google» debe seguir las normas de marca de Google.~~ Hecho: lleva el logotipo oficial.
-5. Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.
+5. ~~Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.~~ Decidido: desplegar la lista en el sitio.
 6. Almacenamiento de imágenes: subdocumento de Firestore o Cloud Storage, según lo que se verifique en la sección 9.
 7. Cómo se genera el menú semanal: recetas completas de una vez, o primero títulos y la receta completa al confirmar cada hueco.
 8. Identificador del paquete de Android (antes de la fase 7).

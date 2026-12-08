@@ -19,7 +19,8 @@
   flex-shrink: 0
   padding: 0 6px
   display: grid
-  grid-template-columns: var(--control) 1fr var(--control)
+  // Los extremos crecen igual para que el centro siga centrado con varios botones al final.
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr)
   align-items: center
   gap: var(--space-2)
 
@@ -35,6 +36,7 @@
 .end
   display: flex
   justify-content: flex-end
+  gap: var(--space-2)
 
 .panel
   --corner: var(--radius-panel)
@@ -56,6 +58,7 @@
 .scroll
   flex-grow: 1
   min-height: 0
+  overflow-x: hidden
   overflow-y: auto
   margin-block: calc(var(--corner) / 2)
   margin-right: 4px

@@ -101,7 +101,7 @@ ul
   padding: 0
   list-style: none
 
-.ideas button, .list a
+.ideas button
   box-sizing: border-box
   width: 100%
   min-height: 52px
@@ -126,12 +126,45 @@ ul
   app-icon
     color: var(--ink-muted)
 
-.list a
-  flex-direction: column
-  align-items: flex-start
-  gap: 2px
+.grid
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: 16px 10px
 
-.meta
+  @media (min-width: 720px)
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))
+    gap: 20px 12px
+
+// Resultados de la búsqueda
+.results
+  display: flex
+  flex-direction: column
+  gap: 12px
+  padding: 6px 4px 0
+
+  @media (min-width: 720px)
+    padding: 8px 6px 0
+
+.results-head
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  gap: var(--space-4)
+
+  h1
+    margin: 0
+    font-size: 24px
+    line-height: 30px
+    font-weight: 600
+    letter-spacing: -0.03em
+    min-width: 0
+    overflow-wrap: anywhere
+
+.count
+  flex-shrink: 0
   font-size: 13px
-  font-weight: 500
+  font-weight: 600
   color: var(--ink-muted)
+
+.no-results
+  padding-top: 72px

@@ -1,0 +1,62 @@
+<app-focus-layout backLabel="Volver a recetas" (back)="back()">
+  <span header-center class="by"><app-orb [size]="22" />Receta de Simmer</span>
+
+  @if (recipe(); as recipe) {
+    <div header-end class="actions">
+      <button
+        appButton
+        variant="round"
+        [attr.aria-label]="recipe.favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'"
+        [attr.aria-pressed]="recipe.favorite"
+        (click)="toggleFavorite()"
+      >
+        <app-icon name="favorite" [filled]="recipe.favorite" />
+      </button>
+      <div class="options">
+        <button
+          #menuButton
+          appButton
+          variant="round"
+          aria-label="Más opciones"
+          aria-haspopup="menu"
+          aria-controls="opciones-receta"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()"
+        >
+          <app-icon name="more_horiz" />
+        </button>
+        @if (menuOpen()) {
+          <div class="backdrop" aria-hidden="true" (click)="closeMenu()"></div>
+          <div id="opciones-receta" class="menu" role="menu" aria-label="Más opciones">
+            <button #firstItem type="button" role="menuitem" class="danger" (click)="askDelete()">
+              <app-icon name="delete" />
+              Eliminar la receta
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div panel>
+    @switch (state().status) {
+      @case ('ready') {
+        @if (recipe(); as recipe) {
+          <app-recipe-view [recipe]="recipe" [rating]="recipe.rating" (rate)="rate($event)" />
+        }
+      }
+      @case ('loading') {
+        <p class="note" aria-live="polite">Cargando la receta…</p>
+      }
+      @case ('missing') {
+        <div class="note">
+          <p>Esta receta ya no existe.</p>
+          <button appButton variant="primary-ink" (click)="back()">Ir a tus recetas</button>
+        </div>
+      }
+      @default {
+        <p class="note">No se pudo cargar la receta. Comprueba la conexión.</p>
+      }
+    }
+  </div>
+</app-focus-layout>

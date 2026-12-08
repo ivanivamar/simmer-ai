@@ -123,8 +123,31 @@ $desktop: 720px
     &::placeholder
       color: var(--ink-muted)
 
+    // La app pone su propio botón de borrar, más grande y del mismo estilo.
     &::-webkit-search-cancel-button
-      filter: invert(1)
+      appearance: none
+
+  &.search--filled
+    padding-right: 4px
+
+.clear
+  width: 40px
+  height: 40px
+  flex-shrink: 0
+  padding: 0
+  border: none
+  border-radius: 50%
+  background: none
+  color: var(--ink-muted)
+  display: flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  +states.veiled
+
+  @media (min-width: $desktop)
+    width: 36px
+    height: 36px
 
 .avatar
   width: var(--control)

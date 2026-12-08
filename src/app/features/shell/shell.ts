@@ -11,6 +11,7 @@ import type { IconName } from '../../shared/icon/icons';
 import { Orb } from '../../shared/orb/orb';
 import { PromptField } from '../../shared/prompt-field/prompt-field';
 import { GenerationStore } from '../generate/generation-store';
+import { RecipeSearch } from '../recipes/recipe-search';
 import { displayName, UserMenu } from '../settings/user-menu';
 
 interface Section {
@@ -40,6 +41,7 @@ export class Shell {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly store = inject(GenerationStore);
+  protected readonly search = inject(RecipeSearch);
   protected readonly base = inject(AREA_BASE);
 
   protected readonly sections = SECTIONS;
@@ -60,6 +62,20 @@ export class Shell {
   constructor() {
     // Los avisos de versión nueva se muestran aquí, donde está el ToastHost.
     inject(AppUpdates).start();
+  }
+
+  /** Los resultados se ven en Recetas: si se busca desde otra sección, se va allí. */
+  protected onSearch(text: string): void {
+    this.search.query.set(text);
+    const recipes = `${this.base}/recetas`;
+    if (this.search.active() && this.router.url.split(/[?#]/)[0] !== recipes) {
+      void this.router.navigateByUrl(recipes);
+    }
+  }
+
+  protected clearSearch(input: HTMLInputElement): void {
+    this.search.clear();
+    input.focus();
   }
 
   /** Mira la ruta más profunda activa; durante la navegación puede no estar lista. */

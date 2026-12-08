@@ -8,7 +8,12 @@ import { AREA_BASE } from '../../core/layout/area-base';
 import { fromStored, type Preferences } from '../../core/preferences/preferences';
 import { PreferencesService } from '../../core/preferences/preferences-service';
 import type { AiResponse, Recipe } from '../../core/recipes/recipe';
-import { RecipesRepository, type RecipeState } from '../../core/recipes/recipes-repository';
+import { searchTextOf } from '../../core/recipes/normalize';
+import {
+  RecipesRepository,
+  type RecipePatch,
+  type RecipeState,
+} from '../../core/recipes/recipes-repository';
 import type { StoredRecipe } from '../../core/recipes/stored-recipe';
 import { ConfirmHost } from '../../shared/confirm/confirm-host';
 import { ToastHost } from '../../shared/toast/toast-host';
@@ -44,9 +49,10 @@ class DevPreferences {
 
 class DevRecipes {
   private readonly list = signal<StoredRecipe[]>([]);
+  private created = 0;
 
   async create(recipe: Recipe, prompt: string): Promise<string> {
-    const id = `dev-${this.list().length + 1}`;
+    const id = `dev-${++this.created}`;
     const now = new Date();
     this.list.update((l) => [
       {
@@ -54,7 +60,7 @@ class DevRecipes {
         id,
         prompt,
         paramsUsed: {},
-        searchText: '',
+        searchText: searchTextOf(recipe),
         rating: 0,
         favorite: false,
         cookedAt: [],
@@ -77,8 +83,21 @@ class DevRecipes {
     return this.list.asReadonly();
   }
 
-  async recentTitles() {
-    return this.list().map((r) => r.title);
+  async update(id: string, patch: RecipePatch) {
+    this.list.update((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  }
+
+  async remove(id: string) {
+    this.list.update((l) => l.filter((r) => r.id !== id));
+  }
+
+  async history() {
+    const list = this.list();
+    return {
+      recentTitles: list.map((r) => r.title),
+      likedTitles: list.filter((r) => r.favorite || r.rating === 1).map((r) => r.title),
+      dislikedTitles: list.filter((r) => r.rating === -1).map((r) => r.title),
+    };
   }
 }
 

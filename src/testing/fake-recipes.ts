@@ -1,12 +1,16 @@
 import { computed, signal } from '@angular/core';
 import type { Recipe } from '../app/core/recipes/recipe';
-import type { RecipeState, RecipesRepository } from '../app/core/recipes/recipes-repository';
+import type {
+  RecipePatch,
+  RecipeState,
+  RecipesRepository,
+} from '../app/core/recipes/recipes-repository';
 import type { StoredRecipe } from '../app/core/recipes/stored-recipe';
 
 /** Sustituto de RecipesRepository para tests: guarda en memoria. */
 export class FakeRecipes implements Pick<
   RecipesRepository,
-  'create' | 'watch' | 'watchAll' | 'recentTitles'
+  'create' | 'watch' | 'watchAll' | 'update' | 'remove' | 'history'
 > {
   readonly list = signal<StoredRecipe[]>([]);
   create = vi.fn(async (recipe: Recipe, prompt: string) => {
@@ -37,5 +41,19 @@ export class FakeRecipes implements Pick<
   watchAll() {
     return this.list.asReadonly();
   }
-  recentTitles = vi.fn(async () => this.list().map((r) => r.title));
+  update = vi.fn(async (id: string, patch: RecipePatch) => {
+    this.list.update((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  });
+  remove = vi.fn(async (id: string) => {
+    this.list.update((l) => l.filter((r) => r.id !== id));
+  });
+  history = vi.fn(async () => ({
+    recentTitles: this.list().map((r) => r.title),
+    likedTitles: this.list()
+      .filter((r) => r.favorite || r.rating === 1)
+      .map((r) => r.title),
+    dislikedTitles: this.list()
+      .filter((r) => r.rating === -1)
+      .map((r) => r.title),
+  }));
 }

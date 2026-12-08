@@ -9,6 +9,28 @@
   <p class="description">{{ recipe().description }}</p>
 </div>
 
+@if (rating() !== null) {
+  <div class="rating" role="group" aria-labelledby="te-gusto">
+    <span id="te-gusto">¿Te gustó esta receta?</span>
+    <button
+      type="button"
+      aria-label="Me gustó"
+      [attr.aria-pressed]="rating() === 1"
+      (click)="toggleRating(1)"
+    >
+      <app-icon name="thumb_up" [filled]="rating() === 1" />
+    </button>
+    <button
+      type="button"
+      aria-label="No me gustó"
+      [attr.aria-pressed]="rating() === -1"
+      (click)="toggleRating(-1)"
+    >
+      <app-icon name="thumb_down" [filled]="rating() === -1" />
+    </button>
+  </div>
+}
+
 <section class="ingredients" aria-labelledby="que-necesitas">
   <div class="section-head">
     <h2 id="que-necesitas">Qué necesitas</h2>
@@ -34,14 +56,25 @@
       </button>
     </div>
   </div>
-  <ul>
-    @for (item of ingredients(); track $index) {
+  <ul id="lista-ingredientes">
+    @for (item of visibleIngredients(); track $index) {
       <li>
         <span class="name">{{ item.name }}</span>
         <span class="amount">{{ item.amount }}</span>
       </li>
     }
   </ul>
+  @if (foldable()) {
+    <button
+      type="button"
+      class="more"
+      aria-controls="lista-ingredientes"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      {{ expanded() ? 'Ver menos' : 'Ver los ' + ingredients().length + ' ingredientes' }}
+    </button>
+  }
 </section>
 
 <section class="steps" aria-labelledby="paso-a-paso">

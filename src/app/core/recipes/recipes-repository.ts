@@ -2,6 +2,7 @@ import { DestroyRef, inject, Service, signal, type Signal } from '@angular/core'
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   limit,
@@ -10,7 +11,10 @@ import {
   query,
   serverTimestamp,
   Timestamp,
+  updateDoc,
+  where,
   type DocumentData,
+  type Query,
 } from 'firebase/firestore';
 import type { RequestOptions } from '../ai/prompt';
 import { AuthService } from '../auth/auth-service';
@@ -18,6 +22,16 @@ import { FirestoreService } from '../firebase/firestore';
 import { searchTextOf } from './normalize';
 import type { Recipe } from './recipe';
 import type { StoredRecipe } from './stored-recipe';
+
+/** Lo que se puede cambiar de una receta guardada desde su página. */
+export type RecipePatch = Partial<Pick<StoredRecipe, 'favorite' | 'rating'>>;
+
+/** Lo que la IA sabe de las recetas pasadas, para variar y acertar con los gustos. */
+export interface RecipeHistory {
+  recentTitles: string[];
+  likedTitles: string[];
+  dislikedTitles: string[];
+}
 
 /** Estado de una receta que se lee en tiempo real. */
 export type RecipeState =
@@ -102,12 +116,38 @@ export class RecipesRepository {
     return recipes.asReadonly();
   }
 
-  /** Títulos de las últimas recetas, para que la IA no las repita. */
-  async recentTitles(count = 15): Promise<string[]> {
+  /** Cambia la favorita o la valoración de una receta. */
+  async update(id: string, patch: RecipePatch): Promise<void> {
+    await updateDoc(doc(this.recipes(), id), { ...patch, updatedAt: serverTimestamp() });
+  }
+
+  /** Borra una receta para siempre. */
+  async remove(id: string): Promise<void> {
+    await deleteDoc(doc(this.recipes(), id));
+  }
+
+  /**
+   * Títulos recientes, los que gustaron (favoritas o con pulgar arriba) y los
+   * que no. Consultas de un solo campo, que no necesitan índices compuestos.
+   */
+  async history(count = 15): Promise<RecipeHistory> {
+    const recipes = this.recipes();
+    const [recent, favorites, liked, disliked] = await Promise.all([
+      this.titles(query(recipes, orderBy('createdAt', 'desc'), limit(count))),
+      this.titles(query(recipes, where('favorite', '==', true), limit(count))),
+      this.titles(query(recipes, where('rating', '==', 1), limit(count))),
+      this.titles(query(recipes, where('rating', '==', -1), limit(count))),
+    ]);
+    return {
+      recentTitles: recent,
+      likedTitles: [...new Set([...favorites, ...liked])],
+      dislikedTitles: disliked,
+    };
+  }
+
+  private async titles(q: Query): Promise<string[]> {
     try {
-      const snapshot = await getDocs(
-        query(this.recipes(), orderBy('createdAt', 'desc'), limit(count)),
-      );
+      const snapshot = await getDocs(q);
       return snapshot.docs.map((d) => d.get('title') as string).filter(Boolean);
     } catch {
       return [];
