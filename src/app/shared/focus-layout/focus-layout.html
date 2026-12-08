@@ -6,7 +6,9 @@
   <div class="end"><ng-content select="[header-end]" /></div>
 </header>
 <main class="panel" id="contenido">
-  <ng-content select="[panel]" />
+  <div class="scroll">
+    <ng-content select="[panel]" />
+  </div>
 </main>
 <footer class="footer">
   <ng-content select="[footer]" />

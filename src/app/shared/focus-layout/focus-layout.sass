@@ -37,18 +37,32 @@
   justify-content: flex-end
 
 .panel
+  --corner: var(--radius-panel)
   flex-grow: 1
   min-height: 0
-  overflow-y: auto
-  border-radius: var(--radius-panel)
+  display: flex
+  flex-direction: column
+  overflow: hidden
+  border-radius: var(--corner)
   background: var(--panel)
   color: var(--panel-ink)
   outline: none
-  scrollbar-width: thin
-  scrollbar-color: #c9c9d1 transparent
 
   @media (min-width: 720px)
-    border-radius: 36px
+    --corner: 36px
+
+// El desplazamiento va dentro y separado de las esquinas: la barra de scroll
+// no puede seguir la curva del borde y, si no, asoma por fuera.
+.scroll
+  flex-grow: 1
+  min-height: 0
+  overflow-y: auto
+  margin-block: calc(var(--corner) / 2)
+  margin-right: 4px
+  scrollbar-width: thin
+  scrollbar-color: #c9c9d1 transparent
+  // Borde suave donde se corta el contenido al desplazar.
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent)
 
 :host(.focus--ai) .panel
   background: radial-gradient(70% 45% at 8% 30%, rgb(127 212 255 / 40%) 0%, rgb(127 212 255 / 0%) 100%), radial-gradient(70% 45% at 95% 42%, rgb(255 154 139 / 36%) 0%, rgb(255 154 139 / 0%) 100%), var(--panel)
