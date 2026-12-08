@@ -68,6 +68,7 @@ describe('GenerationStore', () => {
       cuisine: 'India',
     });
     expect(navigate).toHaveBeenLastCalledWith('/recetas/r1', { replaceUrl: true });
+    expect(TestBed.inject(ToastService).current()?.title).toBe('Guardada en tus recetas');
     expect(store.draft()).toBe('');
     expect(store.options()).toEqual({});
     expect(store.status()).toBe('idle');

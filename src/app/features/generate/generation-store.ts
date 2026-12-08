@@ -126,6 +126,11 @@ export class GenerationStore {
       this.options.set({});
       this.reset();
       await this.router.navigateByUrl(`${this.base}/recetas/${id}`, { replaceUrl: true });
+      this.toasts.show({
+        kind: 'info',
+        title: 'Guardada en tus recetas',
+        duration: 4000,
+      });
     } catch (error) {
       if (abort.signal.aborted) return;
       this.fail(error);
