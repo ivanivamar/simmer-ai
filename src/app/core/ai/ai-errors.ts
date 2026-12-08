@@ -7,6 +7,7 @@ export type AiErrorKind =
   | 'invalid'
   | 'blocked'
   | 'unavailable'
+  | 'overloaded'
   | 'setup'
   | 'request'
   | 'cancelled'
@@ -31,6 +32,7 @@ export const AI_ERROR_MESSAGES: Record<AiErrorKind, string> = {
   invalid: 'Simmer se ha liado con la receta. Vuelve a intentarlo.',
   blocked: 'Simmer no puede ayudar con esa petición. Prueba a pedirlo de otra forma.',
   unavailable: 'Simmer no está disponible ahora mismo. Vuelve a intentarlo en un momento.',
+  overloaded: 'Gemini está saturado ahora mismo. Vuelve a intentarlo en un par de minutos.',
   setup: 'Simmer no está bien configurado (AI Logic, App Check o el modelo).',
   request: 'La petición a Simmer no es válida. Es un fallo de la app, no tuyo.',
   cancelled: 'Has detenido la receta.',
@@ -57,6 +59,8 @@ export function classifyAiError(error: unknown): RecipeAiError {
   const serverMessage = message.replace(/^.*?\]\s*/, '').slice(0, 160);
   const detail = status ? `error ${status}: ${serverMessage}` : undefined;
 
+  // Saturación de Gemini (no es tu cuota): llega como 429 o 503 con este motivo.
+  if (lower.includes('overloaded')) return new RecipeAiError('overloaded', error);
   if (status === 429 || lower.includes('resource_exhausted')) {
     return new RecipeAiError('quota', error);
   }

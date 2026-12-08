@@ -30,6 +30,29 @@ describe('RecipeAi', () => {
     ai = TestBed.inject(RecipeAi);
     attempt = vi.fn();
     (ai as unknown as { attempt: typeof attempt }).attempt = attempt;
+    ai.retryDelays = [0, 0];
+  });
+
+  const overloaded = {
+    code: 'fetch-error',
+    customErrorData: { status: 429 },
+    message: 'Error fetching from https://x: [429 ] Gemini Developer API is overloaded.',
+  };
+
+  it('si Gemini está saturado, reintenta con espera', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    attempt
+      .mockRejectedValueOnce(overloaded)
+      .mockResolvedValueOnce({ type: 'recipe', recipe: SAMPLE_RECIPE });
+    await expect(ai.generateRecipe(call)).resolves.toMatchObject({ type: 'recipe' });
+    expect(attempt).toHaveBeenCalledTimes(2);
+  });
+
+  it('se rinde tras los reintentos y avisa de la saturación', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    attempt.mockRejectedValue(overloaded);
+    await expect(ai.generateRecipe(call)).rejects.toMatchObject({ kind: 'overloaded' });
+    expect(attempt).toHaveBeenCalledTimes(3);
   });
 
   it('devuelve la respuesta validada', async () => {

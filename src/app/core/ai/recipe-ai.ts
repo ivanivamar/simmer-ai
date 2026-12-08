@@ -20,6 +20,30 @@ export const DEFAULT_MODEL = 'gemini-3.8-flash';
 /** Si el modelo no empieza a responder en este tiempo, se corta (el SDK espera 3 min). */
 const REQUEST_TIMEOUT_MS = 60_000;
 
+const TIMEOUT_DETAIL = 'no respondió a tiempo';
+
+/** Errores pasajeros del servidor que merece la pena reintentar (no los cortes por tiempo). */
+function isBusy(error: RecipeAiError): boolean {
+  return (
+    error.kind === 'overloaded' || (error.kind === 'unavailable' && error.detail !== TIMEOUT_DETAIL)
+  );
+}
+
+/** Espera, pero se corta si el usuario detiene la generación. */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer);
+        reject(new RecipeAiError('cancelled'));
+      },
+      { once: true },
+    );
+  });
+}
+
 export interface GenerateRecipeCall {
   request: string;
   options: RequestOptions;
@@ -38,21 +62,33 @@ export class RecipeAi {
   private readonly app = inject(FirebaseServices).app;
   private modelPromise?: Promise<import('firebase/ai').GenerativeModel>;
 
+  /** Esperas antes de reintentar cuando Gemini está saturado o falla el servidor. */
+  retryDelays: readonly number[] = [2_000, 6_000];
+
   /**
-   * Pide una receta (o una pregunta) en streaming. Valida la respuesta y, si
-   * no cumple el esquema, reintenta una vez. Los errores llegan como RecipeAiError.
+   * Pide una receta (o una pregunta) en streaming. Si la respuesta no cumple el
+   * esquema, reintenta una vez; si Gemini está saturado, reintenta con espera.
+   * Los errores llegan como RecipeAiError.
    */
   async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
     const prompt = buildPrompt(call.request, call.options, call.context, call.answers);
-    try {
-      return await this.attempt(prompt, call);
-    } catch (error) {
-      const classified = this.report(error, call.signal);
-      if (classified.kind !== 'invalid' || call.signal?.aborted) throw classified;
+    let invalidRetried = false;
+    let busyRetries = 0;
+    for (;;) {
       try {
         return await this.attempt(prompt, call);
-      } catch (retryError) {
-        throw this.report(retryError, call.signal);
+      } catch (error) {
+        const classified = this.report(error, call.signal);
+        if (call.signal?.aborted) throw classified;
+        if (classified.kind === 'invalid' && !invalidRetried) {
+          invalidRetried = true;
+          continue;
+        }
+        if (isBusy(classified) && busyRetries < this.retryDelays.length) {
+          await wait(this.retryDelays[busyRetries++], call.signal);
+          continue;
+        }
+        throw classified;
       }
     }
   }
@@ -62,7 +98,7 @@ export class RecipeAi {
     let classified = classifyAiError(error);
     // Solo es «detenida» si la paró el usuario; si no, la cortó el SDK (tiempo agotado).
     if (classified.kind === 'cancelled' && !signal?.aborted) {
-      classified = new RecipeAiError('unavailable', error, 'no respondió a tiempo');
+      classified = new RecipeAiError('unavailable', error, TIMEOUT_DETAIL);
     }
     if (classified.kind !== 'cancelled') console.error('[Simmer IA]', classified.kind, error);
     return classified;
