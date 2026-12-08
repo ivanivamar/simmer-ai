@@ -141,6 +141,21 @@ ul
 .name
   flex-grow: 1
 
+// Marcas tras un cambio de Simmer
+.removed
+  color: var(--panel-ink-muted)
+
+s
+  text-decoration-thickness: 1.5px
+
+.mark
+  flex-shrink: 0
+  font-size: 12px
+  font-weight: 700
+
+.mark--change
+  color: var(--change-ink)
+
 // «Ver los 6 ingredientes»: despliega la lista en el sitio.
 .more
   width: 100%
@@ -203,6 +218,10 @@ ul
     color: var(--panel)
     font-weight: 800
 
+.dot--changed:not([aria-selected='true'])
+  background: #ffe3cf
+  color: #7a2c0c
+
 .cards
   display: flex
   gap: 10px
@@ -238,9 +257,16 @@ ul
   gap: var(--space-2)
 
 h3
+  flex-grow: 1
   margin: 0
   font-size: 16px
   font-weight: 700
+
+.changed
+  flex-shrink: 0
+  font-size: 12px
+  font-weight: 700
+  color: var(--change-ink)
 
 .minutes
   flex-shrink: 0

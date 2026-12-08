@@ -64,3 +64,20 @@ export type AiResponse =
 export function totalMinutes(recipe: Pick<Recipe, 'prepMinutes' | 'cookMinutes'>): number {
   return recipe.prepMinutes + recipe.cookMinutes;
 }
+
+/** Solo el contenido de una receta, sin los datos con los que se guarda. */
+export function recipeOf(value: Recipe): Recipe {
+  return {
+    title: value.title,
+    description: value.description,
+    cuisine: value.cuisine,
+    difficulty: value.difficulty,
+    prepMinutes: value.prepMinutes,
+    cookMinutes: value.cookMinutes,
+    servings: value.servings,
+    ingredients: value.ingredients,
+    steps: value.steps,
+    tips: value.tips,
+    imagePrompt: value.imagePrompt,
+  };
+}

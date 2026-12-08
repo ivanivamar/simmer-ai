@@ -67,3 +67,52 @@
 
   p
     margin: 0
+
+// Cambio aplicado: la petición, «Deshacer» y quitar las marcas.
+.change
+  margin: 0 10px
+  padding: 6px 6px 6px 12px
+  border-radius: 20px
+  background: var(--change-soft)
+  display: flex
+  align-items: center
+  gap: 10px
+
+  @media (min-width: 720px)
+    margin: 0 12px
+
+  app-orb
+    flex-shrink: 0
+
+  p
+    flex-grow: 1
+    min-width: 0
+    margin: 0
+    font-size: 14px
+    font-weight: 700
+    line-height: 18px
+
+  button
+    height: var(--touch-min)
+    flex-shrink: 0
+    padding: 0 12px
+    border: none
+    border-radius: var(--radius-pill)
+    background: none
+    color: var(--panel-ink)
+    display: flex
+    align-items: center
+    justify-content: center
+    font-size: 14px
+    font-weight: 700
+    cursor: pointer
+    +states.veiled
+
+  .dismiss
+    width: var(--touch-min)
+    padding: 0
+    border-radius: 50%
+
+.field
+  display: block
+  padding: 4px 6px 0

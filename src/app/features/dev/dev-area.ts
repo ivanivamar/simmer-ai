@@ -2,12 +2,12 @@ import { Component, computed, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { RecipeAiError } from '../../core/ai/ai-errors';
 import { readProgress } from '../../core/ai/progress';
-import { RecipeAi, type GenerateRecipeCall } from '../../core/ai/recipe-ai';
+import { RecipeAi, type GenerateRecipeCall, type RefineRecipeCall } from '../../core/ai/recipe-ai';
 import { AuthService } from '../../core/auth/auth-service';
 import { AREA_BASE } from '../../core/layout/area-base';
 import { fromStored, type Preferences } from '../../core/preferences/preferences';
 import { PreferencesService } from '../../core/preferences/preferences-service';
-import type { AiResponse, Recipe } from '../../core/recipes/recipe';
+import { type AiResponse, type Recipe, recipeOf } from '../../core/recipes/recipe';
 import { searchTextOf } from '../../core/recipes/normalize';
 import {
   RecipesRepository,
@@ -64,6 +64,7 @@ class DevRecipes {
         rating: 0,
         favorite: false,
         cookedAt: [],
+        lastChange: null,
         createdAt: now,
         updatedAt: now,
       },
@@ -85,6 +86,29 @@ class DevRecipes {
 
   async update(id: string, patch: RecipePatch) {
     this.list.update((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  }
+
+  async applyChange(id: string, previous: Recipe, next: Recipe, request: string) {
+    const lastChange = { request, at: new Date(), previous: recipeOf(previous) };
+    this.list.update((l) =>
+      l.map((r) =>
+        r.id === id ? { ...r, ...recipeOf(next), searchText: searchTextOf(next), lastChange } : r,
+      ),
+    );
+  }
+
+  async undoChange(id: string, previous: Recipe) {
+    this.list.update((l) =>
+      l.map((r) =>
+        r.id === id
+          ? { ...r, ...recipeOf(previous), searchText: searchTextOf(previous), lastChange: null }
+          : r,
+      ),
+    );
+  }
+
+  async clearChange(id: string) {
+    this.list.update((l) => l.map((r) => (r.id === id ? { ...r, lastChange: null } : r)));
   }
 
   async remove(id: string) {
@@ -129,6 +153,45 @@ class DevRecipeAi {
       call.onProgress?.(readProgress(json.slice(0, i)));
     }
     return { type: 'recipe', recipe: SAMPLE_RECIPE };
+  }
+
+  /**
+   * Cambio ficticio: quita el tercer ingrediente y pone otro en su lugar, sube
+   * la cantidad del cuarto, añade uno al final y reescribe el último paso.
+   * «error» simula un fallo y algo corto hace preguntar.
+   */
+  async refineRecipe(call: RefineRecipeCall): Promise<AiResponse> {
+    if (call.request.toLowerCase().includes('error')) {
+      await wait(800, call.signal);
+      throw new RecipeAiError('quota');
+    }
+    if ((call.answers ?? []).length === 0 && call.request.length < 12) {
+      await wait(900, call.signal);
+      return {
+        type: 'question',
+        question: { text: '¿Cuánto picante quieres?', options: ['Poco', 'Medio', 'Mucho'] },
+      };
+    }
+    const recipe = structuredClone(recipeOf(call.recipe));
+    const [, , third, fourth] = recipe.ingredients;
+    if (third)
+      recipe.ingredients[2] = {
+        name: 'Tomate triturado',
+        quantity: 200,
+        unit: 'g',
+        inPantry: false,
+      };
+    if (fourth && fourth.quantity !== null) fourth.quantity += 1;
+    recipe.ingredients.push({ name: 'Guindilla fresca', quantity: 1, unit: 'ud', inPantry: false });
+    const last = recipe.steps.at(-1);
+    if (last) last.text = `${last.text} Añade la guindilla picada al final.`;
+
+    const json = JSON.stringify({ type: 'recipe', question: null, recipe });
+    for (let i = 40; i <= json.length; i += 40) {
+      await wait(60, call.signal);
+      call.onProgress?.(readProgress(json.slice(0, i)));
+    }
+    return { type: 'recipe', recipe };
   }
 }
 

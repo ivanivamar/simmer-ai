@@ -128,11 +128,11 @@ Decidido: «Ver los 6 ingredientes» despliega la lista en el sitio (pregunta ab
 
 ## Fase 3 — Cambios sobre una receta
 
-1. Añadir `refineRecipe` al servicio: envía la receta actual y la petición, y recibe la receta completa nueva o una pregunta.
-2. Guardar la versión anterior en `lastChange` antes de aplicar el cambio.
-3. Escribir la comparación entre dos versiones: ingredientes por `nameKey` (quitado, nuevo, cantidad distinta) y pasos por posición y texto. **Empezar por los tests** con casos reales; es la parte más delicada del proyecto.
-4. Construir **Escribiendo un cambio**, **Aplicando un cambio** y **Cambios aplicados**, con las marcas y «Deshacer».
-5. Borrar `lastChange` al guardar, al empezar a cocinar o al deshacer.
+1. ✓ Añadir `refineRecipe` al servicio: envía la receta actual y la petición, y recibe la receta completa nueva o una pregunta. Las instrucciones piden no tocar lo que no cambia, para que la comparación marque solo lo pedido.
+2. ✓ Guardar la versión anterior en `lastChange` antes de aplicar el cambio (en la misma escritura). Si Simmer devuelve la receta igual, no se guarda nada y se avisa.
+3. ✓ Escribir la comparación entre dos versiones: ingredientes por `nameKey` (quitado, nuevo, cantidad distinta) y pasos por posición y texto. **Empezar por los tests** con casos reales; es la parte más delicada del proyecto. `nameKey` se calcula con `ingredientKey` (sin tildes y en singular); las cantidades se comparan por ración y 0,5 kg cuenta igual que 500 g.
+4. ✓ Construir **Escribiendo un cambio**, **Aplicando un cambio** y **Cambios aplicados**, con las marcas y «Deshacer». El botón «Cocinar» de la maqueta llega con el modo cocina en la fase 6.
+5. ✓ Borrar `lastChange` al deshacer o al dar el cambio por bueno con la × del aviso (la receta ya está guardada, así que esa × hace de «guardar»). Al empezar a cocinar se borrará en la fase 6.
 
 **Comprobación:** **[Iván]** pides un cambio, ves marcado exactamente lo que cambió, deshaces y la receta queda idéntica a la original.
 

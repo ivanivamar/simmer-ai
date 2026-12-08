@@ -1,22 +1,18 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AREA_BASE } from '../../core/layout/area-base';
-import { DESKTOP_QUERY, mediaQuery } from '../../core/layout/media';
 import { PreferencesService } from '../../core/preferences/preferences-service';
-import { Button } from '../../shared/button/button';
 import { FocusLayout } from '../../shared/focus-layout/focus-layout';
-import { Icon } from '../../shared/icon/icon';
-import { Orb } from '../../shared/orb/orb';
 import { PromptField } from '../../shared/prompt-field/prompt-field';
+import { AiStop } from './ai-stop';
+import { AiWorking, type ProgressRow, type RowState } from './ai-working';
 import { GenerationStore } from './generation-store';
 import { requestSummary } from './request-summary';
-
-type RowState = 'done' | 'current' | 'pending';
 
 /** Pantallas «Generando una receta» y «Simmer pregunta». */
 @Component({
   selector: 'app-generate-page',
-  imports: [Button, FocusLayout, Icon, Orb, PromptField],
+  imports: [AiStop, AiWorking, FocusLayout, PromptField],
   templateUrl: './generate-page.html',
   styleUrl: './generate-page.sass',
 })
@@ -24,17 +20,15 @@ export class GeneratePage {
   protected readonly store = inject(GenerationStore);
   private readonly prefs = inject(PreferencesService);
   private readonly router = inject(Router);
-  protected readonly desktop = mediaQuery(DESKTOP_QUERY);
 
   protected readonly asking = computed(() => this.store.status() === 'asking');
   protected readonly summary = computed(() =>
     requestSummary(this.store.options(), this.prefs.preferences()),
   );
-  protected readonly selected = signal<string | null>(null);
   protected readonly typed = signal('');
 
   /** Filas de la lista de progreso, en el orden en que la IA escribe. */
-  protected readonly rows = computed(() => {
+  protected readonly rows = computed<ProgressRow[]>(() => {
     const p = this.store.progress();
     const saving = this.store.status() === 'saving';
     const state = (done: boolean, started: boolean): RowState =>
@@ -59,15 +53,10 @@ export class GeneratePage {
     if (this.store.status() === 'idle') {
       void this.router.navigateByUrl(`${inject(AREA_BASE)}/recetas`, { replaceUrl: true });
     }
-    // Cada pregunta nueva empieza sin respuesta elegida.
+    // Cada pregunta nueva empieza con el campo vacío.
     effect(() => {
       this.store.question();
-      this.selected.set(null);
       this.typed.set('');
     });
-  }
-
-  protected send(answer: string | null): void {
-    if (answer) this.store.answer(answer);
   }
 }

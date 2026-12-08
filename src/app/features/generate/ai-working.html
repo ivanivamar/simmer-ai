@@ -1,0 +1,48 @@
+<app-orb class="orb" [size]="question() ? 104 : desktop() ? 128 : 168" working />
+@if (request()) {
+  <p class="request">{{ request() }}</p>
+}
+@if (context()) {
+  <p class="context">{{ context() }}</p>
+}
+
+@if (question(); as question) {
+  <section class="question" aria-labelledby="pregunta">
+    <p class="count">Pregunta {{ questionNumber() }} de {{ maxQuestions() }}</p>
+    <h1 id="pregunta">{{ question.text }}</h1>
+    <div class="options" role="group" aria-labelledby="pregunta">
+      @for (option of question.options; track option) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="selected() === option"
+          (click)="selected.set(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+    <div class="actions">
+      <button appButton variant="text" (click)="send('Decide tú')">Decide tú</button>
+      <button appButton variant="primary-ink" [disabled]="!selected()" (click)="send(selected())">
+        Siguiente <app-icon name="arrow_back" class="next" />
+      </button>
+    </div>
+  </section>
+} @else {
+  <ol class="progress" aria-live="polite">
+    @for (row of rows(); track $index) {
+      <li [class]="'row row--' + row.state">
+        <span class="mark" aria-hidden="true">
+          @if (row.state === 'done') {
+            <app-icon name="check" [size]="16" />
+          }
+        </span>
+        <span class="label">{{ row.label }}</span>
+        @if (row.detail) {
+          <span class="detail">{{ row.detail }}</span>
+        }
+      </li>
+    }
+  </ol>
+}

@@ -1,7 +1,15 @@
-<app-focus-layout backLabel="Volver a recetas" (back)="back()">
-  <span header-center class="by"><app-orb [size]="22" />Receta de Simmer</span>
+<app-focus-layout
+  [ai]="changing()"
+  [backLabel]="changing() ? 'Detener el cambio' : 'Volver a recetas'"
+  (back)="goBack()"
+>
+  @if (changing()) {
+    <span header-center>Cambiando la receta</span>
+  } @else {
+    <span header-center class="by"><app-orb [size]="22" />Receta de Simmer</span>
+  }
 
-  @if (recipe(); as recipe) {
+  @if (!changing() && recipe(); as recipe) {
     <div header-end class="actions">
       <button
         appButton
@@ -39,24 +47,87 @@
   }
 
   <div panel>
-    @switch (state().status) {
-      @case ('ready') {
-        @if (recipe(); as recipe) {
-          <app-recipe-view [recipe]="recipe" [rating]="recipe.rating" (rate)="rate($event)" />
+    @if (changing()) {
+      <app-ai-working
+        [request]="change.request()"
+        [context]="recipe()?.title ?? ''"
+        [rows]="rows()"
+        [question]="change.question()"
+        [questionNumber]="change.questionNumber()"
+        [maxQuestions]="change.maxQuestions"
+        (answered)="sendAnswer($event)"
+      />
+    } @else {
+      @switch (state().status) {
+        @case ('ready') {
+          @if (recipe(); as recipe) {
+            <app-recipe-view
+              [recipe]="recipe"
+              [previous]="recipe.lastChange?.previous ?? null"
+              [rating]="recipe.rating"
+              (rate)="rate($event)"
+            >
+              @if (recipe.lastChange; as lastChange) {
+                <div after-image class="change" role="group" aria-label="Último cambio">
+                  <app-orb [size]="28" />
+                  <p>«{{ lastChange.request }}»</p>
+                  <button type="button" class="undo" (click)="change.undo(recipe)">Deshacer</button>
+                  <button
+                    type="button"
+                    class="dismiss"
+                    aria-label="Quitar las marcas del cambio"
+                    (click)="change.accept(recipe)"
+                  >
+                    <app-icon name="close" [size]="20" />
+                  </button>
+                </div>
+              }
+            </app-recipe-view>
+          }
         }
-      }
-      @case ('loading') {
-        <p class="note" aria-live="polite">Cargando la receta…</p>
-      }
-      @case ('missing') {
-        <div class="note">
-          <p>Esta receta ya no existe.</p>
-          <button appButton variant="primary-ink" (click)="back()">Ir a tus recetas</button>
-        </div>
-      }
-      @default {
-        <p class="note">No se pudo cargar la receta. Comprueba la conexión.</p>
+        @case ('loading') {
+          <p class="note" aria-live="polite">Cargando la receta…</p>
+        }
+        @case ('missing') {
+          <div class="note">
+            <p>Esta receta ya no existe.</p>
+            <button appButton variant="primary-ink" (click)="back()">Ir a tus recetas</button>
+          </div>
+        }
+        @default {
+          <p class="note">No se pudo cargar la receta. Comprueba la conexión.</p>
+        }
       }
     }
   </div>
+
+  @if (change.status() === 'asking') {
+    <app-prompt-field
+      footer
+      class="field"
+      hideOrb
+      placeholder="O escribe tu respuesta…"
+      label="Escribe tu respuesta"
+      sendLabel="Enviar respuesta"
+      [(value)]="answer"
+      (submitted)="sendAnswer($event)"
+    />
+  } @else if (changing()) {
+    <app-ai-stop
+      footer
+      label="Detener el cambio"
+      status="Simmer está cambiando tu receta…"
+      (stop)="change.cancel()"
+    />
+  } @else if (recipe(); as recipe) {
+    <app-prompt-field
+      footer
+      class="field"
+      [placeholder]="recipe.lastChange ? 'Pide otro cambio…' : 'Pide un cambio a Simmer…'"
+      [label]="recipe.lastChange ? 'Pide otro cambio a la IA' : 'Pide un cambio a la IA'"
+      sendLabel="Enviar el cambio"
+      [(value)]="change.draft"
+      (submitted)="requestChange()"
+    />
+  }
 </app-focus-layout>

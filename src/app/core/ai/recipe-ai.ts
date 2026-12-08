@@ -1,14 +1,16 @@
 import { inject, Service } from '@angular/core';
 import { ensureAppCheck } from '../firebase/app-check';
 import { FirebaseServices } from '../firebase/firebase';
-import type { AiResponse } from '../recipes/recipe';
+import type { AiResponse, Recipe } from '../recipes/recipe';
 import { classifyAiError, RecipeAiError } from './ai-errors';
 import { parseAiResponse } from './parse-response';
 import { type GenerationProgress, readProgress } from './progress';
 import {
   type Answer,
   buildPrompt,
+  buildRefinePrompt,
   type GenerationContext,
+  type RefineContext,
   type RequestOptions,
   SYSTEM_INSTRUCTION,
 } from './prompt';
@@ -44,13 +46,26 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-export interface GenerateRecipeCall {
+/** Lo común a cualquier petición: progreso en streaming y botón de detener. */
+interface StreamCall {
+  onProgress?: (progress: GenerationProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface GenerateRecipeCall extends StreamCall {
   request: string;
   options: RequestOptions;
   context: GenerationContext;
   answers?: Answer[];
-  onProgress?: (progress: GenerationProgress) => void;
-  signal?: AbortSignal;
+}
+
+export interface RefineRecipeCall extends StreamCall {
+  /** La receta tal como está ahora. */
+  recipe: Recipe;
+  /** El cambio pedido, en lenguaje natural. */
+  request: string;
+  context: RefineContext;
+  answers?: Answer[];
 }
 
 /**
@@ -71,7 +86,21 @@ export class RecipeAi {
    * Los errores llegan como RecipeAiError.
    */
   async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
-    const prompt = buildPrompt(call.request, call.options, call.context, call.answers);
+    return this.request(buildPrompt(call.request, call.options, call.context, call.answers), call);
+  }
+
+  /**
+   * Pide un cambio sobre una receta: devuelve la receta completa nueva (la app
+   * calcula qué ha cambiado) o una pregunta si el cambio es ambiguo.
+   */
+  async refineRecipe(call: RefineRecipeCall): Promise<AiResponse> {
+    return this.request(
+      buildRefinePrompt(call.recipe, call.request, call.context, call.answers),
+      call,
+    );
+  }
+
+  private async request(prompt: string, call: StreamCall): Promise<AiResponse> {
     let invalidRetried = false;
     let busyRetries = 0;
     for (;;) {
@@ -104,7 +133,7 @@ export class RecipeAi {
     return classified;
   }
 
-  private async attempt(prompt: string, call: GenerateRecipeCall): Promise<AiResponse> {
+  private async attempt(prompt: string, call: StreamCall): Promise<AiResponse> {
     const model = await this.model();
     const result = await model.generateContentStream(prompt, {
       signal: call.signal,

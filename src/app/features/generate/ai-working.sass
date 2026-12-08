@@ -1,0 +1,170 @@
+@use 'type'
+@use 'states'
+
+:host
+  box-sizing: border-box
+  min-height: 100%
+  padding: 28px 22px 20px
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 20px
+
+  @media (min-width: 720px)
+    padding: 60px 32px 32px
+    gap: 26px
+
+:host(.asking)
+  padding: 26px 18px 18px
+  gap: 14px
+
+.orb
+  flex-shrink: 0
+
+.request
+  +type.step-text
+  margin: 0
+  max-width: 540px
+  text-align: center
+  font-weight: 600
+
+  @media (min-width: 720px)
+    font-size: 32px
+    line-height: 40px
+    letter-spacing: -0.03em
+
+:host(.asking) .request
+  font-size: 15px
+  line-height: 21px
+  color: var(--panel-ink-muted)
+
+.context
+  margin: 0
+  font-size: 13px
+  font-weight: 600
+  color: var(--panel-ink-muted)
+
+  @media (min-width: 720px)
+    font-size: 15px
+
+:host(.asking) .context
+  display: none
+
+// Lista de progreso
+.progress
+  box-sizing: border-box
+  align-self: stretch
+  width: 100%
+  max-width: 460px
+  margin: auto auto 0
+  padding: 6px 16px
+  list-style: none
+  border-radius: var(--radius-card)
+  background: var(--panel-soft)
+
+.row
+  min-height: 48px
+  display: flex
+  align-items: center
+  gap: var(--space-4)
+  font-size: 15px
+  font-weight: 600
+
+  & + .row
+    border-top: 1px solid var(--panel-line)
+
+.row--current
+  font-weight: 700
+
+.row--pending
+  color: var(--panel-ink-muted)
+
+.mark
+  box-sizing: border-box
+  width: 24px
+  height: 24px
+  flex-shrink: 0
+  border-radius: 50%
+  display: flex
+  align-items: center
+  justify-content: center
+
+.row--done .mark
+  background: var(--panel-ink)
+  color: var(--panel)
+
+.row--current .mark
+  border: 3px solid var(--panel-ink)
+  border-right-color: #c9c9d1
+  animation: spin 0.9s linear infinite
+
+.row--pending .mark
+  border: 2px solid #c9c9d1
+
+.label
+  flex-grow: 1
+  min-width: 0
+
+.detail
+  font-size: 13px
+  color: var(--panel-ink-muted)
+
+// Pregunta
+.question
+  align-self: stretch
+  margin-top: auto
+  display: flex
+  flex-direction: column
+  gap: 14px
+  width: 100%
+  max-width: 520px
+  margin-left: auto
+  margin-right: auto
+
+.count
+  margin: 0
+  padding: 0 4px
+  font-size: 13px
+  font-weight: 600
+  color: var(--panel-ink-muted)
+
+h1
+  margin: -8px 0 0
+  padding: 0 4px
+  font-size: 26px
+  line-height: 31px
+  font-weight: 700
+  letter-spacing: -0.03em
+
+.options
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: var(--space-2)
+
+.option
+  min-height: 54px
+  padding: 6px 14px
+  border: none
+  border-radius: var(--radius-pill)
+  background: var(--panel-soft)
+  color: var(--panel-ink)
+  font-size: 16px
+  font-weight: 700
+  cursor: pointer
+  +states.veiled
+
+  &[aria-pressed='true']
+    background: var(--panel-ink)
+    color: var(--panel)
+
+.actions
+  display: flex
+  align-items: center
+  justify-content: space-between
+
+.next
+  transform: scaleX(-1)
+
+@keyframes spin
+  to
+    transform: rotate(360deg)

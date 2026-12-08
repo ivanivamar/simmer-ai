@@ -1,5 +1,12 @@
 import { DEFAULT_PREFERENCES } from '../preferences/preferences';
-import { buildPrompt, type GenerationContext, MAX_QUESTIONS, SYSTEM_INSTRUCTION } from './prompt';
+import { SAMPLE_RECIPE } from '../../features/dev/sample-recipe';
+import {
+  buildPrompt,
+  buildRefinePrompt,
+  type GenerationContext,
+  MAX_QUESTIONS,
+  SYSTEM_INSTRUCTION,
+} from './prompt';
 
 const context: GenerationContext = {
   preferences: { ...DEFAULT_PREFERENCES, cuisines: ['Italiana', 'India'], servings: 3 },
@@ -49,5 +56,30 @@ describe('buildPrompt', () => {
   it('pide el sistema métrico y que la despensa no limite', () => {
     expect(SYSTEM_INSTRUCTION).toContain('sistema métrico');
     expect(SYSTEM_INSTRUCTION).toContain('orientan, no limitan');
+  });
+});
+
+describe('buildRefinePrompt', () => {
+  it('envía el cambio y la receta actual completa, sin los datos de guardado', () => {
+    const stored = { ...SAMPLE_RECIPE, id: 'r1', searchText: 'pollo', favorite: true };
+    const prompt = buildRefinePrompt(stored, ' Más picante ', context);
+    expect(prompt).toContain('Cambio pedido: Más picante');
+    const json = prompt.split('\n').find((line) => line.startsWith('{'))!;
+    expect(JSON.parse(json)).toEqual(SAMPLE_RECIPE);
+    expect(prompt).toContain('Ingredientes disponibles: arroz, cebolla');
+  });
+
+  it('añade las respuestas y corta las preguntas al llegar al máximo', () => {
+    const answers = Array.from({ length: MAX_QUESTIONS }, (_, i) => ({
+      question: `P${i}`,
+      answer: `R${i}`,
+    }));
+    const prompt = buildRefinePrompt(SAMPLE_RECIPE, 'sin gluten', context, answers);
+    expect(prompt).toContain('- P0 → R0');
+    expect(prompt).toContain('No hagas más preguntas');
+  });
+
+  it('las instrucciones piden no tocar lo que no cambia', () => {
+    expect(SYSTEM_INSTRUCTION).toContain('Cambia solo lo necesario');
   });
 });

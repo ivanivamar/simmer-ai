@@ -3,6 +3,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDocs,
   limit,
@@ -20,8 +21,8 @@ import type { RequestOptions } from '../ai/prompt';
 import { AuthService } from '../auth/auth-service';
 import { FirestoreService } from '../firebase/firestore';
 import { searchTextOf } from './normalize';
-import type { Recipe } from './recipe';
-import type { StoredRecipe } from './stored-recipe';
+import { type Recipe, recipeOf } from './recipe';
+import type { RecipeChange, StoredRecipe } from './stored-recipe';
 
 /** Lo que se puede cambiar de una receta guardada desde su página. */
 export type RecipePatch = Partial<Pick<StoredRecipe, 'favorite' | 'rating'>>;
@@ -42,6 +43,23 @@ export type RecipeState =
 
 const toDate = (value: unknown) => (value instanceof Timestamp ? value.toDate() : null);
 
+function changeOf(value: unknown): RecipeChange | null {
+  if (!value || typeof value !== 'object') return null;
+  const change = value as DocumentData;
+  if (!change['previous']) return null;
+  return {
+    request: change['request'] ?? '',
+    at: toDate(change['at']),
+    previous: change['previous'] as Recipe,
+  };
+}
+
+/** Campos que cambian con el contenido de la receta. */
+const contentFields = (recipe: Recipe) => ({
+  ...recipeOf(recipe),
+  searchText: searchTextOf(recipe),
+});
+
 export function fromFirestore(id: string, data: DocumentData): StoredRecipe {
   return {
     ...(data as Recipe),
@@ -52,6 +70,7 @@ export function fromFirestore(id: string, data: DocumentData): StoredRecipe {
     rating: data['rating'] ?? 0,
     favorite: data['favorite'] ?? false,
     cookedAt: (data['cookedAt'] ?? []).map(toDate).filter(Boolean),
+    lastChange: changeOf(data['lastChange']),
     createdAt: toDate(data['createdAt']),
     updatedAt: toDate(data['updatedAt']),
   };
@@ -119,6 +138,36 @@ export class RecipesRepository {
   /** Cambia la favorita o la valoración de una receta. */
   async update(id: string, patch: RecipePatch): Promise<void> {
     await updateDoc(doc(this.recipes(), id), { ...patch, updatedAt: serverTimestamp() });
+  }
+
+  /**
+   * Sustituye la receta por la versión que ha escrito Simmer y guarda la
+   * anterior en `lastChange` para poder deshacer. Si ya había un cambio,
+   * lo sustituye: solo se conserva un nivel.
+   */
+  async applyChange(id: string, previous: Recipe, next: Recipe, request: string): Promise<void> {
+    await updateDoc(doc(this.recipes(), id), {
+      ...contentFields(next),
+      lastChange: { request, at: serverTimestamp(), previous: recipeOf(previous) },
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  /** Vuelve a la versión anterior al último cambio, tal como estaba. */
+  async undoChange(id: string, previous: Recipe): Promise<void> {
+    await updateDoc(doc(this.recipes(), id), {
+      ...contentFields(previous),
+      lastChange: deleteField(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  /** Da el último cambio por bueno: quita las marcas y ya no se puede deshacer. */
+  async clearChange(id: string): Promise<void> {
+    await updateDoc(doc(this.recipes(), id), {
+      lastChange: deleteField(),
+      updatedAt: serverTimestamp(),
+    });
   }
 
   /** Borra una receta para siempre. */

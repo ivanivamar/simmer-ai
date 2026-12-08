@@ -19,6 +19,7 @@ function stored(id: string, title: string, cuisine: string, ingredients: string[
     rating: 0,
     favorite: false,
     cookedAt: [],
+    lastChange: null,
     createdAt: null,
     updatedAt: null,
   };

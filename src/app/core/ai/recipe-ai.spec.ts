@@ -55,6 +55,15 @@ describe('RecipeAi', () => {
     expect(attempt).toHaveBeenCalledTimes(3);
   });
 
+  it('un cambio usa el mismo camino, con la receta en el prompt', async () => {
+    attempt.mockResolvedValueOnce({ type: 'recipe', recipe: SAMPLE_RECIPE });
+    await expect(
+      ai.refineRecipe({ recipe: SAMPLE_RECIPE, request: 'más picante', context: call.context }),
+    ).resolves.toMatchObject({ type: 'recipe' });
+    expect(attempt.mock.calls[0][0]).toContain('Cambio pedido: más picante');
+    expect(attempt.mock.calls[0][0]).toContain(SAMPLE_RECIPE.title);
+  });
+
   it('devuelve la respuesta validada', async () => {
     attempt.mockResolvedValueOnce({ type: 'recipe', recipe: SAMPLE_RECIPE });
     await expect(ai.generateRecipe(call)).resolves.toEqual({
@@ -106,6 +115,15 @@ describe('classifyAiError', () => {
   it.each([
     [{ customErrorData: { status: 429 } }, 'quota'],
     [{ message: 'RESOURCE_EXHAUSTED' }, 'quota'],
+    [
+      {
+        code: 'fetch-error',
+        customErrorData: { status: 429 },
+        message:
+          '[429 ] You exceeded your current quota. Quota exceeded for metric: generate_content_free_tier_requests, limit: 20, description: Generate content requests per day limit exceeded on Free Tier.',
+      },
+      'dailyQuota',
+    ],
     [{ customErrorData: { status: 503 } }, 'unavailable'],
     [{ code: 'api-not-enabled' }, 'setup'],
     [

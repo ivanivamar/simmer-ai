@@ -10,6 +10,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { AiStop } from '../generate/ai-stop';
+import { AiWorking, type ProgressRow, type RowState } from '../generate/ai-working';
+import { PromptField } from '../../shared/prompt-field/prompt-field';
+import { ChangeStore } from './change-store';
 import { AREA_BASE } from '../../core/layout/area-base';
 import {
   RecipesRepository,
@@ -27,9 +31,10 @@ import { RecipeView, type Rating } from './recipe-view';
 /** Página de una receta guardada: /recetas/:id. */
 @Component({
   selector: 'app-recipe-page',
-  imports: [Button, FocusLayout, Icon, Orb, RecipeView],
+  imports: [AiStop, AiWorking, Button, FocusLayout, Icon, Orb, PromptField, RecipeView],
   templateUrl: './recipe-page.html',
   styleUrl: './recipe-page.sass',
+  providers: [ChangeStore],
   host: { '(keydown.escape)': 'closeMenu(true)' },
 })
 export class RecipePage {
@@ -42,6 +47,28 @@ export class RecipePage {
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
   private readonly base = inject(AREA_BASE);
+  protected readonly change = inject(ChangeStore);
+  protected readonly changing = computed(() => this.change.status() !== 'idle');
+  protected readonly answer = signal('');
+
+  /** Filas de «Aplicando un cambio», en el orden en que la IA reescribe la receta. */
+  protected readonly rows = computed<ProgressRow[]>(() => {
+    const p = this.change.progress();
+    const state = (done: boolean, started: boolean): RowState =>
+      done ? 'done' : started ? 'current' : 'pending';
+    return [
+      {
+        label: p.ingredientCount !== null ? 'Ingredientes' : 'Ajustando los ingredientes…',
+        detail: p.ingredientCount ?? undefined,
+        state: state(p.ingredientCount !== null, true),
+      },
+      {
+        label: p.stepsDone ? 'Paso a paso' : 'Reescribiendo los pasos…',
+        state: state(p.stepsDone, p.ingredientCount !== null),
+      },
+      { label: 'Marcar lo que ha cambiado', state: state(false, p.stepsDone) },
+    ];
+  });
 
   protected readonly state = computed<RecipeState>(() => this.watched()());
   protected readonly recipe = computed(() => {
@@ -66,6 +93,22 @@ export class RecipePage {
       this.watchedState = runInInjectionContext(this.injector, () => this.repo.watch(id));
     }
     return this.watchedState;
+  }
+
+  /** Durante un cambio, volver lo detiene y deja la receta como estaba. */
+  protected goBack(): void {
+    if (this.changing()) this.change.cancel();
+    else this.back();
+  }
+
+  protected requestChange(): void {
+    const recipe = this.recipe();
+    if (recipe) this.change.start(recipe);
+  }
+
+  protected sendAnswer(text: string): void {
+    this.change.answer(text);
+    this.answer.set('');
   }
 
   protected back(): void {

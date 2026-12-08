@@ -3,6 +3,8 @@
   <span>Imagen de la receta</span>
 </div>
 
+<ng-content select="[after-image]" />
+
 <div class="heading">
   <h1>{{ recipe().title }}</h1>
   <p class="meta">{{ meta() }}</p>
@@ -58,9 +60,30 @@
   </div>
   <ul id="lista-ingredientes">
     @for (item of visibleIngredients(); track $index) {
-      <li>
-        <span class="name">{{ item.name }}</span>
-        <span class="amount">{{ item.amount }}</span>
+      <li [class.removed]="item.mark === 'removed'">
+        <span class="name">
+          @if (item.mark === 'removed') {
+            <s>{{ item.name }}</s>
+          } @else {
+            {{ item.name }}
+          }
+        </span>
+        @switch (item.mark) {
+          @case ('removed') {
+            <span class="mark">Quitado</span>
+          }
+          @case ('new') {
+            <span class="mark mark--change">Nuevo</span>
+          }
+          @case ('changed') {
+            <span class="mark mark--change">Antes {{ item.before }}</span>
+          }
+        }
+        @if (item.mark === 'removed') {
+          <s class="amount">{{ item.amount }}</s>
+        } @else {
+          <span class="amount">{{ item.amount }}</span>
+        }
       </li>
     }
   </ul>
@@ -72,7 +95,7 @@
       [attr.aria-expanded]="expanded()"
       (click)="expanded.set(!expanded())"
     >
-      {{ expanded() ? 'Ver menos' : 'Ver los ' + ingredients().length + ' ingredientes' }}
+      {{ expanded() ? 'Ver menos' : 'Ver los ' + ingredientCount() + ' ingredientes' }}
     </button>
   }
 </section>
@@ -88,8 +111,11 @@
         type="button"
         role="tab"
         class="dot"
+        [class.dot--changed]="changedSteps()[$index]"
         [attr.aria-selected]="currentStep() === $index"
-        [attr.aria-label]="'Paso ' + ($index + 1) + ': ' + step.title"
+        [attr.aria-label]="
+          'Paso ' + ($index + 1) + ': ' + step.title + (changedSteps()[$index] ? ', cambiado' : '')
+        "
         (click)="goToStep($index)"
       >
         {{ $index + 1 }}
@@ -101,6 +127,9 @@
       <article #card class="card">
         <div class="card-head">
           <h3>{{ step.title }}</h3>
+          @if (changedSteps()[$index]) {
+            <span class="changed">Cambiado</span>
+          }
           @if (step.minutes) {
             <span class="minutes">{{ step.minutes }} min</span>
           }

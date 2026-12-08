@@ -3,6 +3,7 @@ import { InvalidAiResponse } from './parse-response';
 
 export type AiErrorKind =
   | 'quota'
+  | 'dailyQuota'
   | 'network'
   | 'invalid'
   | 'blocked'
@@ -28,6 +29,7 @@ export class RecipeAiError extends Error {
 
 export const AI_ERROR_MESSAGES: Record<AiErrorKind, string> = {
   quota: 'Simmer ha llegado a su límite de peticiones por ahora. Prueba dentro de un rato.',
+  dailyQuota: 'Simmer ha gastado las peticiones de hoy. Vuelve a probar mañana.',
   network: 'No hay conexión. Comprueba la red y vuelve a intentarlo.',
   invalid: 'Simmer se ha liado con la receta. Vuelve a intentarlo.',
   blocked: 'Simmer no puede ayudar con esa petición. Prueba a pedirlo de otra forma.',
@@ -62,7 +64,9 @@ export function classifyAiError(error: unknown): RecipeAiError {
   // Saturación de Gemini (no es tu cuota): llega como 429 o 503 con este motivo.
   if (lower.includes('overloaded')) return new RecipeAiError('overloaded', error);
   if (status === 429 || lower.includes('resource_exhausted')) {
-    return new RecipeAiError('quota', error);
+    // El límite diario (por ejemplo, el del plan gratuito) no se recupera en un rato.
+    const daily = lower.includes('per day') || lower.includes('perday');
+    return new RecipeAiError(daily ? 'dailyQuota' : 'quota', error);
   }
   if (e?.code === 'api-not-enabled')
     return new RecipeAiError('setup', error, 'AI Logic sin activar');

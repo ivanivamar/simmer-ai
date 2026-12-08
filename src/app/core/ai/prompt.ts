@@ -5,7 +5,7 @@ import {
   SKILL_LEVELS,
   type SkillLevel,
 } from '../preferences/preferences';
-import { UNITS } from '../recipes/recipe';
+import { type Recipe, recipeOf, UNITS } from '../recipes/recipe';
 
 /** Máximo de preguntas seguidas antes de generar la receta. */
 export const MAX_QUESTIONS = 3;
@@ -69,7 +69,14 @@ Cómo escribir la receta (type «recipe»):
 - La cocina es el país o la región del plato, en una palabra si es posible («Italiana», «India»).
 - prepMinutes y cookMinutes son realistas; respeta el tiempo máximo si lo hay.
 - No repitas platos de la lista de recetas recientes.
-- imagePrompt describe en inglés, en una frase, cómo se ve el plato servido, sin texto ni personas.`;
+- imagePrompt describe en inglés, en una frase, cómo se ve el plato servido, sin texto ni personas.
+
+Cuando te pidan un cambio sobre una receta:
+- Devuelve la receta completa con el cambio aplicado, no solo lo que cambia.
+- Cambia solo lo necesario para cumplir la petición. Todo lo demás se queda exactamente igual: los mismos nombres de ingredientes, las mismas cantidades y unidades, el mismo orden y el mismo texto de los pasos, palabra por palabra.
+- Ajusta los pasos, los tiempos y los ingredientes por paso que dependan del cambio, y el título solo si el plato ya no es el mismo.
+- Mantén las raciones salvo que la petición pida otras.
+- Si el cambio es ambiguo, puedes preguntar con las mismas reglas que al crear una receta.`;
 
 const levelLabel = (level: SkillLevel) => SKILL_LEVELS.find((l) => l.value === level)!.label;
 const timeLabel = (time: MaxMinutes) => MAX_MINUTES.find((t) => t.value === time)!.label;
@@ -120,4 +127,37 @@ export function buildPrompt(
   }
 
   return lines.filter((l) => l !== null).join('\n');
+}
+
+/** Contexto para cambiar una receta: no hace falta el historial. */
+export type RefineContext = Pick<GenerationContext, 'preferences' | 'pantry'>;
+
+/** Texto que se envía para cambiar una receta que ya existe. */
+export function buildRefinePrompt(
+  recipe: Recipe,
+  request: string,
+  context: RefineContext,
+  answers: Answer[] = [],
+): string {
+  const prefs = context.preferences;
+  const lines = [
+    `Cambio pedido: ${request.trim()}`,
+    '',
+    'Receta actual (JSON):',
+    JSON.stringify(recipeOf(recipe)),
+    '',
+    'Preferencias:',
+    `- Nivel: ${levelLabel(prefs.skillLevel)}`,
+    `- Tiempo máximo: ${timeLabel(prefs.maxMinutes)}`,
+    '',
+    `Ingredientes disponibles: ${context.pantry.length > 0 ? context.pantry.join(', ') : '(ninguno registrado)'}`,
+  ];
+  if (answers.length > 0) {
+    lines.push('', 'Respuestas a tus preguntas:');
+    for (const a of answers) lines.push(`- ${a.question} → ${a.answer}`);
+  }
+  if (answers.length >= MAX_QUESTIONS) {
+    lines.push('', 'No hagas más preguntas: aplica ya el cambio.');
+  }
+  return lines.join('\n');
 }

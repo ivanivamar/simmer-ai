@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { formatQuantity, scaleQuantity } from '../../core/recipes/quantities';
 import { DIFFICULTY_LABEL, type Recipe, totalMinutes } from '../../core/recipes/recipe';
+import { diffRecipes } from '../../core/recipes/recipe-diff';
 import { Icon } from '../../shared/icon/icon';
 
 const MIN_SERVINGS = 1;
@@ -19,7 +20,14 @@ const FOLDED_COUNT = 4;
 
 export type Rating = -1 | 0 | 1;
 
-/** Contenido del panel de una receta: imagen, ingredientes y pasos. */
+/** Marca de un ingrediente tras un cambio de Simmer. */
+export type IngredientMark = 'removed' | 'new' | 'changed' | null;
+
+/**
+ * Contenido del panel de una receta: imagen, ingredientes y pasos. Con
+ * `previous`, marca lo que cambió respecto a esa versión. Lo que se proyecta
+ * con [after-image] va entre la imagen y el título.
+ */
 @Component({
   selector: 'app-recipe-view',
   imports: [Icon],
@@ -31,6 +39,14 @@ export class RecipeView {
   /** Valoración de una receta guardada; null la oculta. */
   readonly rating = input<Rating | null>(null);
   readonly rate = output<Rating>();
+  /** Versión anterior al último cambio, para marcar las diferencias. */
+  readonly previous = input<Recipe | null>(null);
+
+  private readonly diff = computed(() => {
+    const previous = this.previous();
+    return previous ? diffRecipes(previous, this.recipe()) : null;
+  });
+  protected readonly changedSteps = computed(() => this.diff()?.changedSteps ?? []);
 
   /** Raciones elegidas en pantalla; no cambian la receta guardada. */
   private readonly chosenServings = signal<number | null>(null);
@@ -43,13 +59,23 @@ export class RecipeView {
     return [r.cuisine, `${totalMinutes(r)} min`, DIFFICULTY_LABEL[r.difficulty]].join(' · ');
   });
 
+  /** Filas de la lista: los ingredientes y, tras un cambio, también los quitados. */
   protected readonly ingredients = computed(() => {
     const r = this.recipe();
-    return r.ingredients.map((i) => ({
-      name: i.name,
-      amount: formatQuantity(scaleQuantity(i.quantity, r.servings, this.servings()), i.unit),
+    const amount = (quantity: number | null, unit: Recipe['ingredients'][number]['unit']) =>
+      formatQuantity(scaleQuantity(quantity, r.servings, this.servings()), unit);
+    const rows =
+      this.diff()?.ingredients ??
+      r.ingredients.map((ingredient) => ({ kind: 'same' as const, ingredient }));
+    return rows.map((row) => ({
+      name: row.ingredient.name,
+      amount: amount(row.ingredient.quantity, row.ingredient.unit),
+      mark: (row.kind === 'same' ? null : row.kind) as IngredientMark,
+      before: row.kind === 'changed' ? amount(row.before.quantity, row.before.unit) : null,
     }));
   });
+  /** Ingredientes de la receta, sin contar los quitados. */
+  protected readonly ingredientCount = computed(() => this.recipe().ingredients.length);
 
   /** Lista de ingredientes desplegada en el sitio (pregunta abierta 5). */
   protected readonly expanded = signal(false);
