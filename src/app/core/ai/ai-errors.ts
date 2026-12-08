@@ -1,3 +1,4 @@
+import { AppCheckError } from '../firebase/app-check';
 import { InvalidAiResponse } from './parse-response';
 
 export type AiErrorKind =
@@ -40,6 +41,7 @@ export const AI_ERROR_MESSAGES: Record<AiErrorKind, string> = {
 export function classifyAiError(error: unknown): RecipeAiError {
   if (error instanceof RecipeAiError) return error;
   if (error instanceof InvalidAiResponse) return new RecipeAiError('invalid', error);
+  if (error instanceof AppCheckError) return new RecipeAiError('setup', error, error.message);
   if (error instanceof DOMException && error.name === 'AbortError') {
     return new RecipeAiError('cancelled', error);
   }

@@ -17,6 +17,9 @@ import { RESPONSE_SCHEMA } from './recipe-schema';
 /** Modelo por defecto; Remote Config («recipe_model») puede cambiarlo sin publicar. */
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 
+/** Si el modelo no empieza a responder en este tiempo, se corta (el SDK espera 3 min). */
+const REQUEST_TIMEOUT_MS = 60_000;
+
 export interface GenerateRecipeCall {
   request: string;
   options: RequestOptions;
@@ -59,7 +62,7 @@ export class RecipeAi {
     let classified = classifyAiError(error);
     // Solo es «detenida» si la paró el usuario; si no, la cortó el SDK (tiempo agotado).
     if (classified.kind === 'cancelled' && !signal?.aborted) {
-      classified = new RecipeAiError('unavailable', error, 'la petición se cortó');
+      classified = new RecipeAiError('unavailable', error, 'no respondió a tiempo');
     }
     if (classified.kind !== 'cancelled') console.error('[Simmer IA]', classified.kind, error);
     return classified;
@@ -67,7 +70,10 @@ export class RecipeAi {
 
   private async attempt(prompt: string, call: GenerateRecipeCall): Promise<AiResponse> {
     const model = await this.model();
-    const result = await model.generateContentStream(prompt, { signal: call.signal });
+    const result = await model.generateContentStream(prompt, {
+      signal: call.signal,
+      timeout: REQUEST_TIMEOUT_MS,
+    });
     let text = '';
     for await (const chunk of result.stream) {
       text += chunk.text();

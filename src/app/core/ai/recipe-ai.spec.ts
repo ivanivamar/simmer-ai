@@ -1,3 +1,4 @@
+import { AppCheckError } from '../firebase/app-check';
 import { TestBed } from '@angular/core/testing';
 import { SAMPLE_RECIPE } from '../../features/dev/sample-recipe';
 import { FirebaseServices } from '../firebase/firebase';
@@ -117,6 +118,12 @@ describe('classifyAiError', () => {
       message: 'Error fetching from https://x: [400 Bad Request] Invalid JSON payload',
     });
     expect(error.message).toContain('(error 400: Invalid JSON payload)');
+  });
+
+  it('un fallo de App Check es de configuración y dice el motivo', () => {
+    const error = classifyAiError(new AppCheckError('App Check: 403 debug token'));
+    expect(error.kind).toBe('setup');
+    expect(error.message).toContain('App Check: 403 debug token');
   });
 
   it('mantiene un RecipeAiError tal cual', () => {
