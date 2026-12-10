@@ -1,0 +1,411 @@
+@use 'type'
+@use 'states'
+
+$desktop: 720px
+
+:host
+  display: flex
+  flex-direction: column
+  gap: 14px
+
+  @media (min-width: $desktop)
+    gap: 22px
+
+// Cabecera: título y rango, flechas y, debajo (o a la derecha en escritorio),
+// las dos acciones de la semana.
+.head
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto
+  grid-template-areas: 'title nav' 'actions actions'
+  align-items: center
+  gap: 14px 12px
+
+  @media (min-width: $desktop)
+    grid-template-columns: minmax(0, 1fr) auto auto
+    grid-template-areas: 'title actions nav'
+    gap: 16px
+
+.title
+  grid-area: title
+  padding: 6px 4px 0
+  display: flex
+  flex-direction: column
+  gap: 2px
+
+  @media (min-width: $desktop)
+    padding: 0
+    flex-direction: row
+    flex-wrap: wrap
+    align-items: baseline
+    gap: 4px 16px
+
+h1
+  +type.greeting
+  margin: 0
+
+  @media (min-width: $desktop)
+    font-size: 44px
+    line-height: 48px
+    letter-spacing: -0.035em
+
+.range
+  margin: 0
+  font-size: 13px
+  font-weight: 600
+  color: var(--ink-muted)
+
+  @media (min-width: $desktop)
+    font-size: 14px
+
+.back-today
+  margin-left: 6px
+  padding: 0
+  border: 0
+  background: none
+  color: var(--active)
+  font: inherit
+  font-weight: 700
+  text-decoration: underline
+  text-underline-offset: 3px
+  cursor: pointer
+
+.nav
+  grid-area: nav
+  display: flex
+  gap: 8px
+
+.actions
+  grid-area: actions
+  margin-right: calc(-1 * var(--space-5))
+  padding-right: var(--space-5)
+  display: flex
+  gap: 8px
+  overflow-x: auto
+  scrollbar-width: none
+
+  &::-webkit-scrollbar
+    display: none
+
+  @media (min-width: $desktop)
+    margin-right: 0
+    padding-right: 0
+
+.action
+  flex-shrink: 0
+  height: var(--control)
+  padding: 0 18px 0 7px
+  border: 0
+  border-radius: var(--radius-pill)
+  background: var(--surface)
+  color: var(--ink)
+  font: inherit
+  font-size: 14px
+  font-weight: 700
+  white-space: nowrap
+  display: flex
+  align-items: center
+  gap: 10px
+  cursor: pointer
+  +states.veiled
+
+  app-icon
+    margin-left: 9px
+
+  &:disabled
+    cursor: default
+    color: var(--ink-muted)
+
+// Tira de días (móvil): lleva a cada día de la lista.
+.strip
+  display: grid
+  grid-template-columns: repeat(7, minmax(0, 1fr))
+  gap: 6px
+
+  button
+    height: 62px
+    padding: 0
+    border: 0
+    border-radius: 16px
+    background: var(--surface)
+    color: var(--ink)
+    font: inherit
+    display: flex
+    flex-direction: column
+    align-items: center
+    justify-content: center
+    gap: 2px
+    cursor: pointer
+    +states.veiled
+
+    span
+      font-size: 12px
+      font-weight: 600
+      color: var(--ink-muted)
+
+    strong
+      font-size: 17px
+      font-weight: 800
+
+    &.on
+      background: var(--ink)
+      color: var(--ground)
+
+      span
+        color: var(--panel-ink-muted)
+
+// Aviso de propuestas pendientes.
+.ideas
+  padding: 12px 12px 12px 14px
+  border-radius: var(--radius-card)
+  background: linear-gradient(110deg, rgb(127 212 255 / 14%), rgb(255 154 139 / 14%)), var(--surface)
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 12px
+
+  app-orb
+    flex-shrink: 0
+
+  p
+    flex: 1 1 200px
+    margin: 0
+    font-size: 14px
+    line-height: 20px
+    font-weight: 500
+    color: var(--ink-muted)
+
+    strong
+      display: block
+      color: var(--ink)
+      font-weight: 700
+
+  .all
+    flex-shrink: 0
+
+    @media (max-width: $desktop - 1)
+      width: 100%
+
+// Días: lista en móvil, siete columnas en escritorio.
+.week
+  display: flex
+  flex-direction: column
+  gap: 18px
+
+  @media (min-width: $desktop)
+    display: grid
+    grid-template-columns: repeat(7, minmax(0, 1fr))
+    gap: 10px
+
+.day
+  scroll-margin-top: 80px
+
+.day--past
+  opacity: 0.6
+
+.day-head
+  margin: 0 0 8px
+  padding: 0 4px
+  font-size: 16px
+  font-weight: 700
+  display: flex
+  align-items: center
+  gap: 6px
+
+  @media (min-width: $desktop)
+    height: var(--touch-min)
+    margin-bottom: 14px
+    padding: 0 12px
+    border-radius: var(--radius-pill)
+    background: var(--surface)
+    font-size: 14px
+    justify-content: space-between
+
+    .today
+      display: none
+
+.day-head--today
+  @media (min-width: $desktop)
+    background: linear-gradient(90deg, #5a2e1f, #5a2230)
+    color: var(--active)
+
+.today
+  margin-left: 4px
+  padding: 2px 8px
+  border-radius: var(--radius-pill)
+  background: #3a1d17
+  color: var(--active)
+  font-size: 12px
+  font-weight: 700
+
+.meals
+  margin: 0
+  padding: 0
+  list-style: none
+  display: flex
+  flex-direction: column
+
+  li:not(:first-child)
+    border-top: 1px solid var(--line)
+
+  @media (min-width: $desktop)
+    gap: 14px
+
+    li:not(:first-child)
+      border-top: 0
+
+// Un hueco: fila en móvil, tarjeta en escritorio.
+.slot
+  position: relative
+  display: flex
+  align-items: center
+
+.slot-main
+  flex-grow: 1
+  min-width: 0
+  padding: 8px 0
+  border-radius: var(--radius-row)
+  color: var(--ink)
+  text-decoration: none
+  display: flex
+  align-items: center
+  gap: 14px
+
+  @media (min-width: $desktop)
+    padding: 0
+    flex-direction: column
+    align-items: stretch
+    gap: 8px
+
+a.slot-main
+  +states.veiled
+
+.thumb
+  flex-shrink: 0
+  width: 52px
+  height: 52px
+  border-radius: var(--radius-row)
+  background: #1F1F24
+  display: grid
+  place-items: center
+
+  @media (min-width: $desktop)
+    width: auto
+    height: 84px
+    border-radius: var(--radius-image)
+
+.thumb--add
+  box-sizing: border-box
+  border: 1.5px dashed #3a3a42
+  background: transparent
+  color: var(--ink-muted)
+
+.thumb--idea
+  background: linear-gradient(135deg, rgb(127 212 255 / 20%), rgb(255 154 139 / 20%)), #1F1F24
+
+.text
+  min-width: 0
+  display: flex
+  flex-direction: column
+  align-items: flex-start
+  gap: 2px
+
+  @media (min-width: $desktop)
+    padding: 0 2px
+
+.meal
+  font-size: 12px
+  font-weight: 600
+  color: var(--ink-muted)
+
+.name
+  font-size: 16px
+  line-height: 21px
+  font-weight: 700
+
+  @media (min-width: $desktop)
+    font-size: 14px
+    line-height: 19px
+
+.desc
+  font-size: 13px
+  line-height: 18px
+  font-weight: 500
+  color: var(--ink-muted)
+
+  @media (min-width: $desktop)
+    font-size: 12px
+    line-height: 16px
+
+.prepare
+  margin-top: 6px
+  height: 34px
+  padding: 0 14px
+  border: 0
+  border-radius: var(--radius-pill)
+  background: var(--ink)
+  color: var(--ground)
+  font: inherit
+  font-size: 13px
+  font-weight: 700
+  cursor: pointer
+  +states.lift-light
+
+.remove
+  flex-shrink: 0
+  width: var(--touch-min)
+  height: var(--touch-min)
+  border: 0
+  border-radius: 50%
+  background: transparent
+  color: var(--ink-muted)
+  display: grid
+  place-items: center
+  cursor: pointer
+  +states.veiled
+
+  @media (min-width: $desktop)
+    position: absolute
+    top: 4px
+    right: 4px
+    width: 34px
+    height: 34px
+    background: rgb(11 11 13 / 70%)
+    color: var(--ink)
+    opacity: 0
+
+    .slot:hover &, &:focus-visible
+      opacity: 1
+
+    @media (hover: none)
+      opacity: 1
+
+// Hueco libre: todo el botón abre el selector de receta.
+button.slot--empty
+  width: 100%
+  padding: 0
+  border: 0
+  background: none
+  color: inherit
+  font: inherit
+  text-align: left
+  cursor: pointer
+
+  .name
+    color: var(--ink)
+
+  &:hover .thumb--add
+    border-color: var(--ink-muted)
+    color: var(--ink)
+
+.empty
+  padding: 48px 0 24px
+
+  @media (min-width: $desktop)
+    padding-top: 72px
+
+.loading
+  margin: 0
+  padding: 20px 4px
+  font-size: 15px
+  font-weight: 500
+  color: var(--ink-muted)

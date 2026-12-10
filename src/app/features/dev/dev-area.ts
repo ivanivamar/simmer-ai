@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, type Signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { RecipeAiError } from '../../core/ai/ai-errors';
 import { readProgress } from '../../core/ai/progress';
@@ -28,6 +28,16 @@ import { ToastHost } from '../../shared/toast/toast-host';
 import { GenerationStore } from '../generate/generation-store';
 import { KitchenStore } from '../pantry/kitchen-store';
 import { SAMPLE_RECIPE } from './sample-recipe';
+import {
+  planFrom,
+  recipeIdOf,
+  type Proposal,
+  type Slot,
+  type WeekPlan,
+} from '../../core/planner/plan';
+import { PlansRepository } from '../../core/planner/plans-repository';
+import { PlannerStore } from '../planner/planner-store';
+import type { ProposeMenuCall } from '../../core/ai/recipe-ai';
 
 /**
  * Zona de desarrollo (/dev/app): las mismas pantallas que la app, con sesión,
@@ -198,6 +208,66 @@ class DevPantry {
   }
 }
 
+class DevPlans {
+  private readonly weeks = signal<Record<string, Record<string, Slot>>>({});
+
+  watchWeek(weekId: Signal<string>): Signal<WeekPlan | null> {
+    return computed(() => {
+      const id = weekId();
+      return planFrom(id, { slots: this.weeks()[id] ?? {} });
+    });
+  }
+
+  async setSlots(weekId: string, slots: Record<string, Slot | null>) {
+    this.weeks.update((weeks) => {
+      const week = { ...(weeks[weekId] ?? {}) };
+      for (const [key, slot] of Object.entries(slots)) {
+        if (slot) week[key] = slot;
+        else delete week[key];
+      }
+      return { ...weeks, [weekId]: week };
+    });
+  }
+
+  async removeRecipe(recipeId: string) {
+    this.weeks.update((weeks) =>
+      Object.fromEntries(
+        Object.entries(weeks).map(([id, week]) => [
+          id,
+          Object.fromEntries(Object.entries(week).filter(([, s]) => recipeIdOf(s) !== recipeId)),
+        ]),
+      ),
+    );
+  }
+}
+
+/** Platos ficticios para el menú de la semana. */
+const DEV_DISHES: Proposal[] = [
+  {
+    title: 'Lentejas estofadas',
+    description: 'Con chorizo y verduras, de cuchara.',
+    cuisine: 'Española',
+  },
+  { title: 'Ramen de miso con huevo', description: 'Caldo rápido y fideos.', cuisine: 'Japonesa' },
+  {
+    title: 'Ensalada tailandesa de ternera',
+    description: 'Fresca, con lima y cacahuete.',
+    cuisine: 'Tailandesa',
+  },
+  { title: 'Risotto de setas y parmesano', description: 'Cremoso, sin nata.', cuisine: 'Italiana' },
+  {
+    title: 'Tacos de pescado con pico de gallo',
+    description: 'Pescado blanco rebozado.',
+    cuisine: 'Mexicana',
+  },
+  {
+    title: 'Tortilla de patatas jugosa',
+    description: 'Con cebolla, poco cuajada.',
+    cuisine: 'Española',
+  },
+  { title: 'Pollo al curry con arroz basmati', description: 'Suave y cremoso.', cuisine: 'India' },
+];
+
 /** Clasificación ficticia por palabras clave; lo demás va a «Despensa seca». */
 const DEV_CATEGORIES: [RegExp, Category][] = [
   [/sal|aceite|azucar|vinagre/, 'basics'],
@@ -217,6 +287,16 @@ const wait = (ms: number, signal?: AbortSignal) =>
 
 class DevRecipeAi {
   async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
+    // Recetas del menú de la semana: la de ejemplo con el título del plato propuesto.
+    if (call.noQuestions) {
+      await wait(1500, call.signal);
+      const recipe = {
+        ...SAMPLE_RECIPE,
+        title: call.request.split('. ')[0],
+        cuisine: call.options.cuisine ?? SAMPLE_RECIPE.cuisine,
+      };
+      return { type: 'recipe', recipe };
+    }
     if (call.request.toLowerCase().includes('error')) {
       await wait(800, call.signal);
       throw new RecipeAiError('quota');
@@ -234,6 +314,12 @@ class DevRecipeAi {
       call.onProgress?.(readProgress(json.slice(0, i)));
     }
     return { type: 'recipe', recipe: SAMPLE_RECIPE };
+  }
+
+  /** Menú ficticio: los platos de la lista, en orden. */
+  async proposeMenu(call: ProposeMenuCall): Promise<Proposal[]> {
+    await wait(1200, call.signal);
+    return call.slots.map((_, i) => DEV_DISHES[i % DEV_DISHES.length]);
   }
 
   async categorize(names: string[]): Promise<Category[]> {
@@ -298,8 +384,10 @@ class DevRecipeAi {
     { provide: RecipesRepository, useClass: DevRecipes },
     { provide: RecipeAi, useClass: DevRecipeAi },
     { provide: PantryRepository, useClass: DevPantry },
+    { provide: PlansRepository, useClass: DevPlans },
     KitchenStore,
     GenerationStore,
+    PlannerStore,
   ],
 })
 export class DevArea {}

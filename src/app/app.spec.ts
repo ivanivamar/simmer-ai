@@ -6,6 +6,10 @@ import { FakeAuth } from '../testing/fake-auth';
 import { FakeKitchen } from '../testing/fake-kitchen';
 import { FakePreferences } from '../testing/fake-preferences';
 import { FakeRecipes } from '../testing/fake-recipes';
+import { FakePlans } from '../testing/fake-plans';
+import { PlansRepository } from './core/planner/plans-repository';
+import { PantryRepository } from './core/pantry/pantry-repository';
+import { PlannerStore } from './features/planner/planner-store';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth-service';
 import { RecipeAi } from './core/ai/recipe-ai';
@@ -31,7 +35,10 @@ describe('rutas de la app', () => {
           { provide: RecipesRepository, useValue: new FakeRecipes() },
           { provide: RecipeAi, useValue: {} },
           { provide: KitchenStore, useValue: new FakeKitchen() },
+          { provide: PlansRepository, useValue: new FakePlans() },
+          { provide: PantryRepository, useValue: {} },
           GenerationStore,
+          PlannerStore,
         ],
       },
     });

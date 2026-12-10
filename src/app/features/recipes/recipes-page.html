@@ -56,6 +56,18 @@
     <app-request-chips class="chips" [raised]="!desktop()" />
   </section>
 
+  @if (planner.todayMeal(); as today) {
+    <a class="today" [routerLink]="base + '/recetas/' + today.recipe.id">
+      <span class="today-thumb"><app-icon name="image" /></span>
+      <span class="today-text">
+        <span class="today-label">Hoy toca · {{ mealLabel(today.meal) }}</span>
+        <span class="today-title">{{ today.recipe.title }}</span>
+        <span class="today-meta">{{ todayMeta(today.recipe) }}</span>
+      </span>
+      <app-icon class="today-go" name="chevron_right" />
+    </a>
+  }
+
   <section class="recipes" aria-labelledby="tus-recetas">
     <h2 id="tus-recetas">Tus recetas</h2>
     @if (recipes(); as list) {

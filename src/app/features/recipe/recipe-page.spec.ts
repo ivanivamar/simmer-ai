@@ -2,6 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FakeKitchen } from '../../../testing/fake-kitchen';
 import { FakeRecipes } from '../../../testing/fake-recipes';
+import { FakePlans } from '../../../testing/fake-plans';
+import { PlansRepository } from '../../core/planner/plans-repository';
+import { PantryRepository } from '../../core/pantry/pantry-repository';
+import { PlannerStore } from '../planner/planner-store';
 import { KitchenStore } from '../pantry/kitchen-store';
 import { RecipeAiError } from '../../core/ai/ai-errors';
 import { RecipeAi } from '../../core/ai/recipe-ai';
@@ -22,6 +26,7 @@ describe('RecipePage', () => {
   let recipes: FakeRecipes;
   let navigate: ReturnType<typeof vi.spyOn>;
   let kitchen: FakeKitchen;
+  let plans: FakePlans;
   let refine: ReturnType<typeof vi.fn<() => Promise<AiResponse>>>;
 
   /** «Más picante y sin leche de coco», como en la maqueta. */
@@ -36,6 +41,7 @@ describe('RecipePage', () => {
   async function render() {
     recipes = new FakeRecipes();
     kitchen = new FakeKitchen();
+    plans = new FakePlans();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -43,6 +49,9 @@ describe('RecipePage', () => {
         { provide: RecipeAi, useValue: { refineRecipe: refine } },
         { provide: PreferencesService, useValue: { preferences: () => DEFAULT_PREFERENCES } },
         { provide: KitchenStore, useValue: kitchen },
+        { provide: PlansRepository, useValue: plans },
+        { provide: PantryRepository, useValue: {} },
+        PlannerStore,
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -77,7 +86,7 @@ describe('RecipePage', () => {
     const { fixture, el, id, button } = await render();
     button('Más opciones').click();
     await fixture.whenStable();
-    const item = el.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    const item = el.querySelector<HTMLButtonElement>('[role="menuitem"].danger')!;
     expect(item.textContent?.trim()).toBe('Eliminar la receta');
     item.click();
     await fixture.whenStable();
@@ -90,6 +99,7 @@ describe('RecipePage', () => {
 
     expect(navigate).toHaveBeenCalledWith('/recetas');
     expect(recipes.remove).toHaveBeenCalledWith(id);
+    expect(plans.removeRecipe).toHaveBeenCalledWith(id);
     expect(TestBed.inject(ToastService).current()?.title).toBe('Receta eliminada');
   });
 
@@ -97,7 +107,7 @@ describe('RecipePage', () => {
     const { fixture, el, button } = await render();
     button('Más opciones').click();
     await fixture.whenStable();
-    el.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click();
+    el.querySelector<HTMLButtonElement>('[role="menuitem"].danger')!.click();
     await fixture.whenStable();
     TestBed.inject(ConfirmService).answer(false);
     await fixture.whenStable();

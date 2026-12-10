@@ -1,0 +1,219 @@
+<header class="head">
+  <div class="title">
+    <h1>Semana</h1>
+    <p class="range">
+      {{ store.range() }}
+      @if (!store.isCurrentWeek()) {
+        <button type="button" class="back-today" (click)="store.thisWeek()">
+          Volver a esta semana
+        </button>
+      }
+    </p>
+  </div>
+  <div class="nav">
+    <button appButton variant="round" aria-label="Semana anterior" (click)="store.previousWeek()">
+      <app-icon name="chevron_left" />
+    </button>
+    <button appButton variant="round" aria-label="Semana siguiente" (click)="store.nextWeek()">
+      <app-icon name="chevron_right" />
+    </button>
+  </div>
+  <div class="actions">
+    <button
+      type="button"
+      class="action"
+      [disabled]="store.proposing()"
+      [attr.aria-busy]="store.proposing()"
+      (click)="store.proposeMenu()"
+    >
+      <app-orb [size]="34" [working]="store.proposing()" />
+      {{ store.proposing() ? 'Pensando el menú…' : 'Generar el menú' }}
+    </button>
+    <button type="button" class="action" (click)="store.weekShopping()">
+      <app-icon name="shopping_cart" [size]="20" />
+      Compra de la semana
+    </button>
+  </div>
+</header>
+
+@if (store.days(); as days) {
+  @if (!desktop()) {
+    <nav class="strip" aria-label="Ir a un día">
+      @for (day of days; track day.date) {
+        <button
+          type="button"
+          [class.on]="day.today"
+          [attr.aria-label]="day.name + ' ' + day.day"
+          [attr.aria-current]="day.today ? 'date' : null"
+          (click)="goToDay(day)"
+        >
+          <span>{{ day.initial }}</span>
+          <strong>{{ day.day }}</strong>
+        </button>
+      }
+    </nav>
+  }
+
+  @if (store.proposals().length > 0) {
+    <div class="ideas" role="status">
+      <app-orb [size]="34" [working]="store.preparing().size > 0" />
+      <p>
+        @if (store.preparing().size > 0) {
+          <strong>Simmer está escribiendo las recetas…</strong>
+          Se guardan en tus recetas según terminan.
+        } @else {
+          <strong>
+            {{
+              store.proposals().length === 1
+                ? 'Simmer te propone 1 plato.'
+                : 'Simmer te propone ' + store.proposals().length + ' platos.'
+            }}
+          </strong>
+          Prepara la receta de los que te convenzan o quita los que no.
+        }
+      </p>
+      <button
+        appButton
+        class="all"
+        [disabled]="store.preparing().size > 0"
+        (click)="store.prepareAll()"
+      >
+        Preparar todas
+      </button>
+    </div>
+  }
+
+  @if (showSlots()) {
+    <div class="week">
+      @for (day of days; track day.date) {
+        <section
+          class="day"
+          [id]="'dia-' + day.date"
+          [class.day--past]="day.past"
+          [attr.aria-labelledby]="'titulo-' + day.date"
+        >
+          <h2 class="day-head" [class.day-head--today]="day.today" [id]="'titulo-' + day.date">
+            <span class="day-name">{{ day.name }}</span>
+            <span class="day-num">{{ day.day }}</span>
+            @if (day.today) {
+              <span class="today">Hoy</span>
+            }
+          </h2>
+          <ul class="meals">
+            @for (m of day.meals; track m.key) {
+              <li>
+                @switch (m.view.kind) {
+                  @case ('recipe') {
+                    @if (m.view.kind === 'recipe') {
+                      <div class="slot">
+                        <a class="slot-main" [routerLink]="base + '/recetas/' + m.view.recipe.id">
+                          <span class="thumb"></span>
+                          <span class="text">
+                            <span class="meal">{{ m.label }}</span>
+                            <span class="name">{{ m.view.recipe.title }}</span>
+                          </span>
+                        </a>
+                        <button
+                          type="button"
+                          class="remove"
+                          [attr.aria-label]="
+                            'Quitar «' + m.view.recipe.title + '» de la ' + m.label.toLowerCase()
+                          "
+                          (click)="store.clear(m.key)"
+                        >
+                          <app-icon name="close" [size]="18" />
+                        </button>
+                      </div>
+                    }
+                  }
+                  @case ('proposal') {
+                    @if (m.view.kind === 'proposal') {
+                      <div class="slot slot--idea" [attr.aria-busy]="m.view.preparing">
+                        <div class="slot-main">
+                          <span class="thumb thumb--idea">
+                            <app-orb [size]="30" [working]="m.view.preparing" />
+                          </span>
+                          <span class="text">
+                            <span class="meal">{{ m.label }} · idea de Simmer</span>
+                            <span class="name">{{ m.view.proposal.title }}</span>
+                            <span class="desc">
+                              {{
+                                m.view.preparing
+                                  ? 'Simmer está escribiendo la receta…'
+                                  : m.view.proposal.description
+                              }}
+                            </span>
+                            @if (!m.view.preparing) {
+                              <button
+                                type="button"
+                                class="prepare"
+                                [attr.aria-label]="'Preparar la receta de ' + m.view.proposal.title"
+                                (click)="store.prepare(m.key)"
+                              >
+                                Preparar la receta
+                              </button>
+                            }
+                          </span>
+                        </div>
+                        @if (!m.view.preparing) {
+                          <button
+                            type="button"
+                            class="remove"
+                            [attr.aria-label]="'Descartar la idea ' + m.view.proposal.title"
+                            (click)="store.clear(m.key)"
+                          >
+                            <app-icon name="close" [size]="18" />
+                          </button>
+                        }
+                      </div>
+                    }
+                  }
+                  @default {
+                    <button
+                      type="button"
+                      class="slot slot--empty"
+                      [attr.aria-label]="
+                        'Añadir receta: ' + day.name + ' ' + day.day + ', ' + m.label.toLowerCase()
+                      "
+                      (click)="picking.set(m.key)"
+                    >
+                      <span class="slot-main">
+                        <span class="thumb thumb--add"><app-icon name="add" /></span>
+                        <span class="text">
+                          <span class="meal">{{ m.label }}</span>
+                          <span class="name">Añadir receta</span>
+                        </span>
+                      </span>
+                    </button>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      class="empty"
+      title="Esta semana está sin planificar"
+      text="Pídele a Simmer un menú para los siete días o añade recetas a cada día."
+    >
+      <button appButton size="lg" [disabled]="store.proposing()" (click)="store.proposeMenu()">
+        {{ store.proposing() ? 'Simmer está pensando el menú…' : 'Generar el menú de la semana' }}
+      </button>
+      <button appButton variant="text" (click)="manual.set(true)">Elegir recetas a mano</button>
+    </app-empty-state>
+  }
+} @else {
+  <p class="loading" aria-live="polite">Cargando la semana…</p>
+}
+
+@if (picking()) {
+  <app-recipe-picker
+    [recipes]="store.recipes() ?? []"
+    [subtitle]="pickingLabel()"
+    (chosen)="pick($event)"
+    (closed)="picking.set(null)"
+  />
+}

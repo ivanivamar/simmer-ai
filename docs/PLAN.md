@@ -12,7 +12,7 @@ Simmer AI es una aplicación personal de generación de recetas con IA. Las rece
 
 ### Principio clave: la despensa orienta, no limita
 
-La IA no debe generar recetas usando *únicamente* lo que hay en la despensa, porque los ingredientes que falten se pueden comprar después. En la práctica:
+La IA no debe generar recetas usando _únicamente_ lo que hay en la despensa, porque los ingredientes que falten se pueden comprar después. En la práctica:
 
 - La despensa se envía al modelo como "ingredientes disponibles", con la instrucción explícita de que puede añadir cualquier otro ingrediente.
 - Cada ingrediente de la receta generada se marca como **en despensa** o **por comprar**.
@@ -21,24 +21,24 @@ La IA no debe generar recetas usando *únicamente* lo que hay en la despensa, po
 
 ## 2. Decisiones tomadas
 
-| Tema | Decisión | Motivo |
-|---|---|---|
-| Plataformas | **Android** (TWA) y **Windows** (PWA instalada desde Edge o Chrome) | Un solo código web para las dos; ver «Plataformas evaluadas» abajo |
-| Frontend | Angular 22 (standalone, signals, zoneless), estilos en Sass | Requisito del proyecto |
-| Backend | Firebase (Auth, Firestore, Hosting, App Check) | Requisito del proyecto |
-| IA | Gemini mediante **Firebase AI Logic** (modelo por defecto `gemini-3.8-flash`, configurable con Remote Config) | Sin backend propio para las claves, salida JSON estructurada, capa gratuita |
-| Distribución web | PWA en Firebase Hosting; en Windows se instala como app de escritorio | Requisito del proyecto |
-| Android | **TWA con Bubblewrap**, compilada en GitHub Actions | Envuelve la PWA sin código nativo |
-| Alcance | **Uso personal, un único usuario** | Prioridad: coste cero y simplicidad |
-| Funciones extra | Lista de la compra, planificador semanal, preferencias rápidas | Ver sección 4 |
-| Idioma | Solo español (interfaz y recetas) | Sin i18n; textos directamente en las plantillas |
-| Unidades | Solo sistema métrico (g, kg, ml, l, cucharadas, unidades) | Se impone en el prompt y en el esquema |
-| Despensa | Lista de nombres, sin cantidades ni caducidades | Simplicidad; es contexto para la IA, no un inventario |
-| Imágenes | Generadas por IA para cada receta | Se ajustan a recetas que en su mayoría serán personalizadas; ver sección 4.7 |
-| Diseño | Estilo propio «Orbe»: oscuro y monocromo, con panel claro para la IA; solo modo oscuro; componentes hechos a mano | Ver sección 5 y el sistema de diseño |
-| Iconos | **Material Symbols** (la familia actual de Material Icons), estilo redondeado y sin relleno, servida desde la propia app | Encaja con los iconos de trazo de las maquetas y funciona sin conexión |
-| Icono de la app | El orbe sobre el fondo oscuro de la app | Es la identidad de la IA en todo el diseño |
-| Estructura | Tres pestañas (Recetas, Despensa, Semana), búsqueda y menú de usuario arriba, campo de petición a la IA siempre visible | Ver sección 5 |
+| Tema             | Decisión                                                                                                                 | Motivo                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Plataformas      | **Android** (TWA) y **Windows** (PWA instalada desde Edge o Chrome)                                                      | Un solo código web para las dos; ver «Plataformas evaluadas» abajo           |
+| Frontend         | Angular 22 (standalone, signals, zoneless), estilos en Sass                                                              | Requisito del proyecto                                                       |
+| Backend          | Firebase (Auth, Firestore, Hosting, App Check)                                                                           | Requisito del proyecto                                                       |
+| IA               | Gemini mediante **Firebase AI Logic** (modelo por defecto `gemini-3.8-flash`, configurable con Remote Config)            | Sin backend propio para las claves, salida JSON estructurada, capa gratuita  |
+| Distribución web | PWA en Firebase Hosting; en Windows se instala como app de escritorio                                                    | Requisito del proyecto                                                       |
+| Android          | **TWA con Bubblewrap**, compilada en GitHub Actions                                                                      | Envuelve la PWA sin código nativo                                            |
+| Alcance          | **Uso personal, un único usuario**                                                                                       | Prioridad: coste cero y simplicidad                                          |
+| Funciones extra  | Lista de la compra, planificador semanal, preferencias rápidas                                                           | Ver sección 4                                                                |
+| Idioma           | Solo español (interfaz y recetas)                                                                                        | Sin i18n; textos directamente en las plantillas                              |
+| Unidades         | Solo sistema métrico (g, kg, ml, l, cucharadas, unidades)                                                                | Se impone en el prompt y en el esquema                                       |
+| Despensa         | Lista de nombres, sin cantidades ni caducidades                                                                          | Simplicidad; es contexto para la IA, no un inventario                        |
+| Imágenes         | Generadas por IA para cada receta                                                                                        | Se ajustan a recetas que en su mayoría serán personalizadas; ver sección 4.7 |
+| Diseño           | Estilo propio «Orbe»: oscuro y monocromo, con panel claro para la IA; solo modo oscuro; componentes hechos a mano        | Ver sección 5 y el sistema de diseño                                         |
+| Iconos           | **Material Symbols** (la familia actual de Material Icons), estilo redondeado y sin relleno, servida desde la propia app | Encaja con los iconos de trazo de las maquetas y funciona sin conexión       |
+| Icono de la app  | El orbe sobre el fondo oscuro de la app                                                                                  | Es la identidad de la IA en todo el diseño                                   |
+| Estructura       | Tres pestañas (Recetas, Despensa, Semana), búsqueda y menú de usuario arriba, campo de petición a la IA siempre visible  | Ver sección 5                                                                |
 
 ### Plataformas evaluadas (2026-12-07)
 
@@ -123,13 +123,13 @@ Requisitos técnicos:
 
 **Composición del contexto enviado al modelo:**
 
-| Bloque | Contenido | Límite orientativo |
-|---|---|---|
-| Sistema | Rol, idioma, reglas (la despensa no restringe), esquema de salida | fijo |
-| Preferencias | Cocina, nivel, duración, raciones seleccionadas | corto |
-| Despensa | Lista de ingredientes disponibles | todos (nombres) |
-| Historial | Títulos de las últimas ~15 recetas (para no repetir) + favoritas y valoraciones (para gustos) | resumen, no recetas completas |
-| Prompt | Texto del usuario | — |
+| Bloque       | Contenido                                                                                     | Límite orientativo            |
+| ------------ | --------------------------------------------------------------------------------------------- | ----------------------------- |
+| Sistema      | Rol, idioma, reglas (la despensa no restringe), esquema de salida                             | fijo                          |
+| Preferencias | Cocina, nivel, duración, raciones seleccionadas                                               | corto                         |
+| Despensa     | Lista de ingredientes disponibles                                                             | todos (nombres)               |
+| Historial    | Títulos de las últimas ~15 recetas (para no repetir) + favoritas y valoraciones (para gustos) | resumen, no recetas completas |
+| Prompt       | Texto del usuario                                                                             | —                             |
 
 ### 4.2 Preferencias rápidas
 
@@ -175,6 +175,7 @@ Diseño de interacción:
 
 - Vista de semana con huecos por día (comida / cena).
 - Asignar recetas guardadas a un hueco (desde el hueco o desde el menú de opciones de la receta), o **generar un menú semanal completo** con la IA respetando las preferencias y variando cocinas.
+- El menú se genera en dos pasos (decidido el 2026-12-10): primero Simmer propone solo el título, una frase y la cocina para cada hueco libre desde hoy, en una llamada pequeña; después, cada idea se convierte en receta completa al pulsar «Preparar la receta» (o «Preparar todas»), que se guarda en tus recetas y queda en su hueco. Las ideas que no convencen se quitan sin gastar más cuota.
 - Botón "generar lista de la compra de la semana".
 
 ### 4.7 Imágenes de las recetas
@@ -185,7 +186,7 @@ Las imágenes las genera la IA. Como la mayoría de las recetas serán personali
 - La imagen se genera **después** de mostrar la receta, para no retrasar el texto; mientras tanto se ve un marcador de carga.
 - Estilo visual fijo en el prompt (encuadre, luz, fondo) para que todas las imágenes de la app sean coherentes con el diseño.
 - Acciones: regenerar la imagen, o sustituirla por una foto propia del plato cocinado.
-- Solo se genera imagen para las recetas que se guardan, o bajo demanda, para no gastar cuota en recetas descartadas. *(Por confirmar.)*
+- Solo se genera imagen para las recetas que se guardan, o bajo demanda, para no gastar cuota en recetas descartadas. _(Por confirmar.)_
 
 Notas técnicas:
 
@@ -197,7 +198,7 @@ Notas técnicas:
 - Un paso por pantalla, con texto grande, barra de progreso por pasos y la pantalla siempre encendida (Wake Lock API).
 - Los ingredientes de cada paso, con casilla para marcarlos según se añaden, y acceso a la lista completa.
 - Temporizador cuando el paso indica un tiempo.
-- **Preguntar a Simmer sobre el paso** ("¿puedo sustituir la leche de coco?"). El botón está en el diseño; la respuesta no está diseñada. *(Por confirmar.)*
+- **Preguntar a Simmer sobre el paso** ("¿puedo sustituir la leche de coco?"). El botón está en el diseño; la respuesta no está diseñada. _(Por confirmar.)_
 
 ### 4.9 Estados vacíos, errores y sesión
 
@@ -227,25 +228,25 @@ App nativa de escritorio, iOS, reconocimiento de despensa por foto, dietas y ale
 
 Todas en móvil y escritorio, y enlazadas entre sí como prototipo:
 
-| Grupo | Pantallas |
-|---|---|
-| Entrada | Entrar |
-| Recetas | Inicio, inicio sin recetas, búsqueda, búsqueda sin resultados, receta guardada (con petición de cambio, menú de opciones y confirmación de eliminar) |
-| IA | Generando, pregunta de Simmer, receta generada, escribiendo un cambio, cambio en curso, cambios aplicados |
-| Cocina | Modo cocina |
-| Despensa | Despensa, despensa vacía, compra, compra vacía |
-| Semana | Semana, semana sin planificar |
-| Transversales | Menú de usuario, avisos flotantes (error y sin conexión), estados de interacción |
+| Grupo         | Pantallas                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entrada       | Entrar                                                                                                                                               |
+| Recetas       | Inicio, inicio sin recetas, búsqueda, búsqueda sin resultados, receta guardada (con petición de cambio, menú de opciones y confirmación de eliminar) |
+| IA            | Generando, pregunta de Simmer, receta generada, escribiendo un cambio, cambio en curso, cambios aplicados                                            |
+| Cocina        | Modo cocina                                                                                                                                          |
+| Despensa      | Despensa, despensa vacía, compra, compra vacía                                                                                                       |
+| Semana        | Semana, semana sin planificar                                                                                                                        |
+| Transversales | Menú de usuario, avisos flotantes (error y sin conexión), estados de interacción                                                                     |
 
 ### Estructura y navegación
 
 Móvil y escritorio comparten la misma estructura; cambia dónde va el menú.
 
-| Elemento | Móvil | Escritorio |
-|---|---|---|
-| Barra superior | Búsqueda y botón del menú de usuario | Lo mismo, más las tres secciones en horizontal |
-| Secciones | Barra inferior con tres pestañas | En la barra superior |
-| Contenido | Ancho completo | Columna centrada, con el mismo diseño que en móvil |
+| Elemento       | Móvil                                | Escritorio                                         |
+| -------------- | ------------------------------------ | -------------------------------------------------- |
+| Barra superior | Búsqueda y botón del menú de usuario | Lo mismo, más las tres secciones en horizontal     |
+| Secciones      | Barra inferior con tres pestañas     | En la barra superior                               |
+| Contenido      | Ancho completo                       | Columna centrada, con el mismo diseño que en móvil |
 
 - **Pantalla inicial:** Recetas, en ambos formatos.
 - **Campo de petición a la IA:** en móvil, fijo sobre la barra de pestañas; en escritorio, en el saludo del inicio o fijo abajo en las demás secciones.
@@ -285,7 +286,7 @@ users/{uid}
   │    └─ media/image       data (WebP comprimido), updatedAt
   ├─ shopping/{itemId}      name, nameKey, quantity?, unit?, checked, checkedAt?,
   │                         sourceRecipeIds[], createdAt
-  └─ plans/{weekId}         slots { "2026-11-12_dinner": recipeId, ... }   (weekId = 2026-W46)
+  └─ plans/{weekId}         slots { "2026-11-12_dinner": { recipeId } | { proposal: { title, description, cuisine } } }   (weekId = 2026-W46)
 ```
 
 Decisiones que salen del diseño:
@@ -328,27 +329,27 @@ La asignación de categoría a un ingrediente de la despensa es una llamada apar
 
 ### Flujos de trabajo
 
-| Workflow | Disparador | Pasos |
-|---|---|---|
-| `ci.yml` | Pull request / push | Instalar, lint, tests unitarios, build |
-| `deploy-web.yml` | Push a `main` | Build de producción y despliegue a Firebase Hosting (canales de vista previa en PR) |
-| `android.yml` | Tag `v*` o manual | Bubblewrap build, firma del APK, publicación en GitHub Releases |
+| Workflow         | Disparador          | Pasos                                                                               |
+| ---------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| `ci.yml`         | Pull request / push | Instalar, lint, tests unitarios, build                                              |
+| `deploy-web.yml` | Push a `main`       | Build de producción y despliegue a Firebase Hosting (canales de vista previa en PR) |
+| `android.yml`    | Tag `v*` o manual   | Bubblewrap build, firma del APK, publicación en GitHub Releases                     |
 
 ## 8. Fases
 
 Cada fase termina con algo que se puede usar. Entre paréntesis, las pantallas del lienzo que cubre. Los pasos concretos de cada fase, con su orden y sus comprobaciones, están en [PASOS.md](PASOS.md).
 
-| Fase | Contenido | Resultado |
-|---|---|---|
-| **0. Base** | Proyecto Angular 22, proyecto Firebase, Auth con Google y lista blanca, reglas de Firestore, PWA instalable, `ci.yml` y `deploy-web.yml`. Tokens del sistema de diseño como variables CSS y componentes base: botones, chips, orbe, campo de petición, aviso flotante, diálogo, estado vacío. Armazón de navegación: barra superior, pestañas y menú de usuario. (Entrar, menú de usuario, estados de interacción) | App vacía desplegada, con login y navegación |
-| **1. Generación** | `RecipeAiService`, esquema de salida con pregunta o receta, streaming, validación y reintento. Flujo petición → preguntas → progreso → receta, chips de preferencia y sugerencia, guardar. (Inicio sin recetas, generando, pregunta, receta generada, aviso de error) | Primera receta generada y guardada |
-| **2. Recetas** | Cuadrícula del inicio, página de receta guardada, raciones, favorita, valoración, búsqueda, menú de opciones y eliminar. Historial y preferencias por defecto en el contexto de la IA. (Inicio, búsqueda, receta guardada, confirmar eliminación) | Recetario usable |
-| **3. Cambios** | Petición de cambio sobre una receta, cálculo de diferencias, marcas y «Deshacer». (Escribiendo un cambio, cambio en curso, cambios aplicados) | Recetas ajustables |
-| **4. Despensa y compra** | Despensa con categorías por IA, filtros y deslizar; marcado «por comprar» en las recetas; lista de la compra con fusión de duplicados y traspaso a la despensa; despensa en el contexto de la IA. (Despensa, compra y sus estados vacíos) | Ciclo receta → compra → despensa |
-| **5. Semana** | Vista semanal, asignar recetas, generar el menú, compra de la semana, «Hoy toca» en el inicio. (Semana y su estado vacío) | Planificación completa |
-| **6. Cocina e imágenes** | Modo cocina con pantalla encendida, ingredientes por paso y temporizador; marcar como cocinada. Imagen generada por IA, regenerar y foto propia. (Modo cocina) | Experiencia completa |
-| **7. Android** | Bubblewrap, assetlinks, keystore, `android.yml` | APK instalable desde Releases |
-| **8. Pulido** | Offline completo y aviso de sin conexión, App Check, accesibilidad, rendimiento, movimiento reducido | Versión 1.0 |
+| Fase                     | Contenido                                                                                                                                                                                                                                                                                                                                                                                                          | Resultado                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **0. Base**              | Proyecto Angular 22, proyecto Firebase, Auth con Google y lista blanca, reglas de Firestore, PWA instalable, `ci.yml` y `deploy-web.yml`. Tokens del sistema de diseño como variables CSS y componentes base: botones, chips, orbe, campo de petición, aviso flotante, diálogo, estado vacío. Armazón de navegación: barra superior, pestañas y menú de usuario. (Entrar, menú de usuario, estados de interacción) | App vacía desplegada, con login y navegación |
+| **1. Generación**        | `RecipeAiService`, esquema de salida con pregunta o receta, streaming, validación y reintento. Flujo petición → preguntas → progreso → receta, chips de preferencia y sugerencia, guardar. (Inicio sin recetas, generando, pregunta, receta generada, aviso de error)                                                                                                                                              | Primera receta generada y guardada           |
+| **2. Recetas**           | Cuadrícula del inicio, página de receta guardada, raciones, favorita, valoración, búsqueda, menú de opciones y eliminar. Historial y preferencias por defecto en el contexto de la IA. (Inicio, búsqueda, receta guardada, confirmar eliminación)                                                                                                                                                                  | Recetario usable                             |
+| **3. Cambios**           | Petición de cambio sobre una receta, cálculo de diferencias, marcas y «Deshacer». (Escribiendo un cambio, cambio en curso, cambios aplicados)                                                                                                                                                                                                                                                                      | Recetas ajustables                           |
+| **4. Despensa y compra** | Despensa con categorías por IA, filtros y deslizar; marcado «por comprar» en las recetas; lista de la compra con fusión de duplicados y traspaso a la despensa; despensa en el contexto de la IA. (Despensa, compra y sus estados vacíos)                                                                                                                                                                          | Ciclo receta → compra → despensa             |
+| **5. Semana**            | Vista semanal, asignar recetas, generar el menú, compra de la semana, «Hoy toca» en el inicio. (Semana y su estado vacío)                                                                                                                                                                                                                                                                                          | Planificación completa                       |
+| **6. Cocina e imágenes** | Modo cocina con pantalla encendida, ingredientes por paso y temporizador; marcar como cocinada. Imagen generada por IA, regenerar y foto propia. (Modo cocina)                                                                                                                                                                                                                                                     | Experiencia completa                         |
+| **7. Android**           | Bubblewrap, assetlinks, keystore, `android.yml`                                                                                                                                                                                                                                                                                                                                                                    | APK instalable desde Releases                |
+| **8. Pulido**            | Offline completo y aviso de sin conexión, App Check, accesibilidad, rendimiento, movimiento reducido                                                                                                                                                                                                                                                                                                               | Versión 1.0                                  |
 
 Notas sobre el orden:
 
@@ -375,5 +376,5 @@ Notas sobre el orden:
 4. ~~El botón «Continuar con Google» debe seguir las normas de marca de Google.~~ Hecho: lleva el logotipo oficial.
 5. ~~Qué muestra «Ver los 6 ingredientes» en la página de receta: desplegar la lista en el sitio o abrir una hoja.~~ Decidido: desplegar la lista en el sitio.
 6. Almacenamiento de imágenes: subdocumento de Firestore o Cloud Storage, según lo que se verifique en la sección 9.
-7. Cómo se genera el menú semanal: recetas completas de una vez, o primero títulos y la receta completa al confirmar cada hueco.
+7. ~~Cómo se genera el menú semanal.~~ Decidido: primero títulos y la receta completa al confirmar cada hueco.
 8. Identificador del paquete de Android (antes de la fase 7).

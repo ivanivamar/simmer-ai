@@ -36,7 +36,11 @@
         @if (menuOpen()) {
           <div class="backdrop" aria-hidden="true" (click)="closeMenu()"></div>
           <div id="opciones-receta" class="menu" role="menu" aria-label="Más opciones">
-            <button #firstItem type="button" role="menuitem" class="danger" (click)="askDelete()">
+            <button #firstItem type="button" role="menuitem" (click)="openWeek()">
+              <app-icon name="calendar_month" />
+              Añadir a la semana
+            </button>
+            <button type="button" role="menuitem" class="danger" (click)="askDelete()">
               <app-icon name="delete" />
               Eliminar la receta
             </button>
@@ -134,3 +138,11 @@
     />
   }
 </app-focus-layout>
+
+@if (addingToWeek() && recipe(); as recipe) {
+  <app-slot-picker
+    [title]="recipe.title"
+    (chosen)="addToWeek($event.date, $event.meal)"
+    (closed)="addingToWeek.set(false)"
+  />
+}

@@ -168,3 +168,62 @@ ul
 
 .no-results
   padding-top: 72px
+
+// «Hoy toca»: lo planificado para la comida o la cena de hoy.
+.today
+  padding: 6px 8px 6px 0
+  border-radius: var(--radius-card)
+  color: var(--ink)
+  text-decoration: none
+  display: flex
+  align-items: center
+  gap: 16px
+  +states.veiled
+
+  @media (min-width: 720px)
+    margin-top: 12px
+
+.today-thumb
+  flex-shrink: 0
+  width: 72px
+  height: 72px
+  border-radius: var(--radius-image)
+  background: #1F1F24
+  color: var(--ink-muted)
+  display: grid
+  place-items: center
+
+  @media (min-width: 720px)
+    width: 92px
+    height: 92px
+
+.today-text
+  flex-grow: 1
+  min-width: 0
+  display: flex
+  flex-direction: column
+  gap: 3px
+
+.today-label
+  font-size: 12px
+  font-weight: 600
+  color: var(--ink-muted)
+
+.today-title
+  font-size: 18px
+  line-height: 23px
+  font-weight: 700
+  letter-spacing: -0.01em
+
+  @media (min-width: 720px)
+    font-size: 22px
+    line-height: 28px
+
+.today-meta
+  font-size: 13px
+  font-weight: 500
+  color: var(--ink-muted)
+
+.today-go
+  flex-shrink: 0
+  color: var(--ink-muted)

@@ -160,14 +160,14 @@ Decidido: «Ver los 6 ingredientes» despliega la lista en el sitio (pregunta ab
 
 ## Fase 5 — Semana
 
-Antes de empezar, **[Iván]** decide la pregunta abierta 7: cómo se genera el menú semanal. Catorce recetas completas de una vez gastan mucha cuota; la alternativa es proponer primero títulos y generar cada receta al confirmarla.
+Decidido (pregunta abierta 7): primero Simmer propone títulos para los huecos libres y cada receta completa se escribe al confirmarla.
 
-1. Calcular el identificador de semana (semana ISO, empezando en lunes) y la navegación entre semanas.
-2. Construir la **Semana**: tira de días en la disposición móvil y siete columnas en la de escritorio, con su estado vacío.
-3. Permitir asignar una receta a un hueco desde el propio hueco y desde el menú de opciones de la receta.
-4. Añadir `generateWeekPlan` al servicio, respetando preferencias y variando cocinas.
-5. Añadir «Compra de la semana», reutilizando la fusión de la fase 4.
-6. Activar «Hoy toca» en el inicio y hacer que borrar una receta la quite también de los planes.
+1. ✓ Calcular el identificador de semana (semana ISO, empezando en lunes) y la navegación entre semanas.
+2. ✓ Construir la **Semana**: tira de días en la disposición móvil y siete columnas en la de escritorio, con su estado vacío.
+3. ✓ Permitir asignar una receta a un hueco desde el propio hueco y desde el menú de opciones de la receta («Añadir a la semana», los próximos catorce días).
+4. ✓ Añadir `proposeMenu` al servicio (títulos, descripción y cocina por hueco, respetando preferencias y variando cocinas) y «Preparar la receta» / «Preparar todas», que escriben cada receta sin preguntas y la dejan en su hueco.
+5. ✓ Añadir «Compra de la semana», reutilizando la fusión de la fase 4: suma el mismo ingrediente de varias recetas, no añade lo que hay en la despensa y no duplica si se pulsa dos veces.
+6. ✓ Activar «Hoy toca» en el inicio (la comida hasta las 16:00, después la cena) y hacer que borrar una receta la quite también de los planes.
 
 **Comprobación:** **[Iván]** planificas una semana a mano y otra con la IA, generas la compra de la semana sin duplicados y el inicio muestra la receta de hoy.
 
@@ -235,7 +235,7 @@ Puede adelantarse en cuanto la fase 0 esté desplegada.
 | --------------------------------------------------------------------- | -------- |
 | Cuándo se guarda una receta generada                                  | Fase 1   |
 | ~~Qué hace «Ver los 6 ingredientes»~~ Decidido: desplegar en el sitio | Fase 2   |
-| Cómo se genera el menú semanal                                        | Fase 5   |
+| ~~Cómo se genera el menú semanal~~ Decidido: títulos y luego receta   | Fase 5   |
 | Imagen para todas las recetas o solo las guardadas                    | Fase 6   |
 | Preguntar a Simmer en el modo cocina                                  | Fase 6   |
 | Dónde se guardan las imágenes                                         | Fase 6   |

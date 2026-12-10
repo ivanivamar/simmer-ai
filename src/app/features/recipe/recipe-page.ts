@@ -29,11 +29,15 @@ import { Icon } from '../../shared/icon/icon';
 import { Orb } from '../../shared/orb/orb';
 import { ToastService } from '../../shared/toast/toast-service';
 import { RecipeView, type Rating } from './recipe-view';
+import { PlansRepository } from '../../core/planner/plans-repository';
+import { dayLabel, MEAL_LABEL, type Meal } from '../../core/planner/week';
+import { PlannerStore } from '../planner/planner-store';
+import { SlotPicker } from '../planner/slot-picker';
 
 /** Página de una receta guardada: /recetas/:id. */
 @Component({
   selector: 'app-recipe-page',
-  imports: [AiStop, AiWorking, Button, FocusLayout, Icon, Orb, PromptField, RecipeView],
+  imports: [AiStop, AiWorking, Button, FocusLayout, Icon, Orb, PromptField, RecipeView, SlotPicker],
   templateUrl: './recipe-page.html',
   styleUrl: './recipe-page.sass',
   providers: [ChangeStore],
@@ -80,6 +84,9 @@ export class RecipePage {
   });
 
   protected readonly menuOpen = signal(false);
+  protected readonly addingToWeek = signal(false);
+  private readonly plans = inject(PlansRepository);
+  private readonly planner = inject(PlannerStore);
   private readonly menuButton = viewChild('menuButton', {
     read: ElementRef<HTMLButtonElement>,
   });
@@ -167,6 +174,27 @@ export class RecipePage {
     if (returnFocus) this.menuButton()?.nativeElement.focus();
   }
 
+  protected openWeek(): void {
+    this.closeMenu();
+    this.addingToWeek.set(true);
+  }
+
+  protected addToWeek(date: string, meal: Meal): void {
+    this.planner.assign(date, meal, this.id());
+    this.toasts.show({
+      kind: 'info',
+      title: `En la semana: ${dayLabel(date).toLowerCase()}, ${MEAL_LABEL[meal].toLowerCase()}`,
+      duration: 5000,
+      action: {
+        label: 'Ver la semana',
+        run: () => {
+          this.planner.showWeekOf(date);
+          void this.router.navigateByUrl(`${this.base}/semana`);
+        },
+      },
+    });
+  }
+
   protected async askDelete(): Promise<void> {
     const recipe = this.recipe();
     this.closeMenu();
@@ -185,6 +213,8 @@ export class RecipePage {
     // Como al guardar, el borrado local es inmediato aunque no haya conexión.
     this.back();
     this.toasts.show({ kind: 'info', title: 'Receta eliminada', duration: 4000 });
+    // También sale de las semanas en las que estaba.
+    this.plans.removeRecipe(recipe.id).catch(() => undefined);
     this.repo.remove(recipe.id).catch(() =>
       this.toasts.show({
         kind: 'error',

@@ -7,6 +7,8 @@ import { ConfirmHost } from '../../shared/confirm/confirm-host';
 import { ToastHost } from '../../shared/toast/toast-host';
 import { GenerationStore } from '../generate/generation-store';
 import { KitchenStore } from '../pantry/kitchen-store';
+import { PlansRepository } from '../../core/planner/plans-repository';
+import { PlannerStore } from '../planner/planner-store';
 
 /**
  * Todo lo que necesita sesión: las secciones (armazón) y las pantallas de la
@@ -26,8 +28,10 @@ import { KitchenStore } from '../pantry/kitchen-store';
     PreferencesService,
     RecipesRepository,
     PantryRepository,
+    PlansRepository,
     KitchenStore,
     GenerationStore,
+    PlannerStore,
   ],
 })
 export class OwnerArea {}

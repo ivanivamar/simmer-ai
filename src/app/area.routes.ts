@@ -40,6 +40,7 @@ export const AREA_ROUTES: Routes = [
       {
         path: 'semana',
         title: 'Semana · Simmer AI',
+        data: { wide: true },
         loadComponent: () => import('./features/planner/planner-page').then((m) => m.PlannerPage),
       },
       { path: '**', redirectTo: 'recetas' },

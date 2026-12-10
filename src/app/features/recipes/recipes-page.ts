@@ -14,6 +14,11 @@ import { RequestChips } from '../generate/request-chips';
 import { displayName } from '../settings/user-menu';
 import { RecipeCard } from './recipe-card';
 import { RecipeSearch } from './recipe-search';
+import { RouterLink } from '@angular/router';
+import { MEAL_LABEL, type Meal } from '../../core/planner/week';
+import { DIFFICULTY_LABEL, totalMinutes } from '../../core/recipes/recipe';
+import type { StoredRecipe } from '../../core/recipes/stored-recipe';
+import { PlannerStore } from '../planner/planner-store';
 
 /** Ideas de petición para cuando aún no hay recetas. */
 const IDEAS = ['Algo rápido con pollo y arroz', 'Una cena ligera para dos', 'Un postre sin horno'];
@@ -24,7 +29,7 @@ const IDEAS = ['Algo rápido con pollo y arroz', 'Una cena ligera para dos', 'Un
  */
 @Component({
   selector: 'app-recipes-page',
-  imports: [Button, EmptyState, Icon, Orb, PromptField, RecipeCard, RequestChips],
+  imports: [Button, EmptyState, Icon, Orb, PromptField, RecipeCard, RequestChips, RouterLink],
   templateUrl: './recipes-page.html',
   styleUrl: './recipes-page.sass',
 })
@@ -41,6 +46,18 @@ export class RecipesPage {
     const list = this.recipes();
     return list ? searchRecipes(list, this.search.query()) : null;
   });
+
+  protected readonly planner = inject(PlannerStore);
+
+  protected mealLabel(meal: Meal): string {
+    return MEAL_LABEL[meal].toLowerCase();
+  }
+
+  protected todayMeta(recipe: StoredRecipe): string {
+    return [recipe.cuisine, `${totalMinutes(recipe)} min`, DIFFICULTY_LABEL[recipe.difficulty]]
+      .filter(Boolean)
+      .join(' · ');
+  }
 
   protected useIdea(idea: string): void {
     this.store.draft.set(idea);

@@ -22,6 +22,13 @@ import {
   SYSTEM_INSTRUCTION,
 } from './prompt';
 import { RESPONSE_SCHEMA } from './recipe-schema';
+import type { OpenSlot, Proposal } from '../planner/plan';
+import {
+  buildWeekMenuPrompt,
+  parseWeekMenu,
+  WEEK_MENU_INSTRUCTION,
+  WEEK_MENU_SCHEMA,
+} from './week-menu';
 
 /** Modelo por defecto; Remote Config («recipe_model») puede cambiarlo sin publicar. */
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
@@ -64,6 +71,14 @@ export interface GenerateRecipeCall extends StreamCall {
   options: RequestOptions;
   context: GenerationContext;
   answers?: Answer[];
+  /** Que no pregunte nada (por ejemplo, al escribir una receta del menú de la semana). */
+  noQuestions?: boolean;
+}
+
+export interface ProposeMenuCall {
+  slots: OpenSlot[];
+  context: GenerationContext;
+  signal?: AbortSignal;
 }
 
 export interface RefineRecipeCall extends StreamCall {
@@ -84,6 +99,7 @@ export class RecipeAi {
   private readonly app = inject(FirebaseServices).app;
   private modelPromise?: Promise<import('firebase/ai').GenerativeModel>;
   private categoryModelPromise?: Promise<import('firebase/ai').GenerativeModel>;
+  private menuModelPromise?: Promise<import('firebase/ai').GenerativeModel>;
 
   /** Esperas antes de reintentar cuando Gemini está saturado o falla el servidor. */
   retryDelays: readonly number[] = [2_000, 6_000];
@@ -94,7 +110,11 @@ export class RecipeAi {
    * Los errores llegan como RecipeAiError.
    */
   async generateRecipe(call: GenerateRecipeCall): Promise<AiResponse> {
-    return this.request(buildPrompt(call.request, call.options, call.context, call.answers), call);
+    const prompt = buildPrompt(call.request, call.options, call.context, call.answers);
+    return this.request(
+      call.noQuestions ? `${prompt}\n\nNo hagas preguntas: genera ya la receta.` : prompt,
+      call,
+    );
   }
 
   /**
@@ -126,21 +146,46 @@ export class RecipeAi {
     }
   }
 
-  private async request(prompt: string, call: StreamCall): Promise<AiResponse> {
+  /**
+   * Propone un plato (solo título, descripción y cocina) para cada hueco libre
+   * de la semana, en una llamada pequeña sin streaming. Las recetas completas
+   * se escriben después, al confirmar cada hueco.
+   */
+  async proposeMenu(call: ProposeMenuCall): Promise<Proposal[]> {
+    if (call.slots.length === 0) return [];
+    return this.withRetries(call.signal, async () => {
+      const model = await this.menuModel();
+      const result = await model.generateContent(buildWeekMenuPrompt(call.slots, call.context), {
+        signal: call.signal,
+        timeout: REQUEST_TIMEOUT_MS,
+      });
+      return parseWeekMenu(result.response.text(), call.slots.length);
+    });
+  }
+
+  private request(prompt: string, call: StreamCall): Promise<AiResponse> {
+    return this.withRetries(call.signal, () => this.attempt(prompt, call));
+  }
+
+  /**
+   * Reintenta una vez si la respuesta no cumple el esquema y, con espera, si
+   * Gemini está saturado. Los errores salen como RecipeAiError.
+   */
+  private async withRetries<T>(signal: AbortSignal | undefined, run: () => Promise<T>): Promise<T> {
     let invalidRetried = false;
     let busyRetries = 0;
     for (;;) {
       try {
-        return await this.attempt(prompt, call);
+        return await run();
       } catch (error) {
-        const classified = this.report(error, call.signal);
-        if (call.signal?.aborted) throw classified;
+        const classified = this.report(error, signal);
+        if (signal?.aborted) throw classified;
         if (classified.kind === 'invalid' && !invalidRetried) {
           invalidRetried = true;
           continue;
         }
         if (isBusy(classified) && busyRetries < this.retryDelays.length) {
-          await wait(this.retryDelays[busyRetries++], call.signal);
+          await wait(this.retryDelays[busyRetries++], signal);
           continue;
         }
         throw classified;
@@ -194,6 +239,16 @@ export class RecipeAi {
       throw error;
     });
     return this.categoryModelPromise;
+  }
+
+  private menuModel() {
+    this.menuModelPromise ??= this.createModel(WEEK_MENU_INSTRUCTION, WEEK_MENU_SCHEMA, 1).catch(
+      (error) => {
+        this.menuModelPromise = undefined;
+        throw error;
+      },
+    );
+    return this.menuModelPromise;
   }
 
   private async createModel(

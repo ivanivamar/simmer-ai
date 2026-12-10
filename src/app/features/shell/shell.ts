@@ -48,13 +48,16 @@ export class Shell {
   protected readonly desktop = mediaQuery(DESKTOP_QUERY);
   protected readonly menuOpen = signal(false);
   /** La página actual lleva su propio campo de petición en escritorio (el inicio). */
-  protected readonly promptInPage = toSignal(
+  private readonly routeData = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map(() => this.childData()),
     ),
     { initialValue: this.childData() },
   );
+  protected readonly promptInPage = computed(() => !!this.routeData()['promptInPage']);
+  /** La página usa todo el ancho en escritorio (la Semana, con sus siete columnas). */
+  protected readonly wide = computed(() => !!this.routeData()['wide']);
   protected readonly initial = computed(() =>
     displayName(this.auth.user()?.displayName).charAt(0).toUpperCase(),
   );
@@ -79,9 +82,9 @@ export class Shell {
   }
 
   /** Mira la ruta más profunda activa; durante la navegación puede no estar lista. */
-  private childData(): boolean {
+  private childData(): Record<string, unknown> {
     let route = this.router.routerState.snapshot.root;
     while (route.firstChild) route = route.firstChild;
-    return !!route.data?.['promptInPage'];
+    return route.data ?? {};
   }
 }
