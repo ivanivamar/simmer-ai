@@ -1,6 +1,6 @@
 # Simmer AI — Guía de pasos
 
-> Complementa a [PLAN.md](PLAN.md). El plan dice qué se construye y por qué; esta guía dice en qué orden y quién hace cada paso. · Última actualización: 2026-12-07
+> Complementa a [PLAN.md](PLAN.md). El plan dice qué se construye y por qué; esta guía dice en qué orden y quién hace cada paso. · Última actualización: 2026-12-10
 
 Cómo usarla:
 
@@ -95,9 +95,18 @@ Decidido: la receta generada se guarda sola al terminar (pregunta abierta 2 del 
 
 ### Configuración
 
-1. **[Iván]** Activar Firebase AI Logic en la consola (menú **AI Logic → Empezar**) con el proveedor **Gemini Developer API**, que funciona en el plan gratuito. El modelo por defecto es `gemini-3.8-flash` (según la documentación de Firebase en diciembre de 2026, no exige facturación).
+1. ✓ **[Iván]** Activar Firebase AI Logic en la consola (menú **AI Logic → Empezar**) con el proveedor **Gemini Developer API**, que funciona en el plan gratuito. El modelo por defecto es `gemini-3.8-flash` (según la documentación de Firebase en diciembre de 2026, no exige facturación).
 2. Opcional, **[Iván]**: crear en Remote Config el parámetro `recipe_model` (texto) para cambiar de modelo sin publicar. Si no existe, se usa `gemini-3.8-flash`.
-3. App Check se registra en la fase 8, cuando se exija; hasta entonces no hace falta.
+3. ✓ **[Iván]** App Check: desde el 2 de noviembre de 2026 Firebase lo exige para AI Logic en todos los proyectos, así que se adelantó a esta fase. App web registrada con una clave de Fraud Defense (antes reCAPTCHA Enterprise; clave de sitio en `firebase-config.ts`) y API **Firebase AI Logic** en «Aplicar», sin protección contra repeticiones. En local (`ng serve`) se registra el token de depuración que sale en la consola.
+
+**Problemas encontrados al ponerla en marcha (2026-12-08/10)** — el aviso de error de la app ya los distingue:
+
+| Error                                                       | Causa                                                                                                                                             | Solución                                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 401 «App Check token is invalid»                            | App Check exigido y la app sin token                                                                                                              | Paso 3                                                                                        |
+| 403 «Permission denied on the service» (`firebasevertexai`) | AI Logic sin activar del todo o con App Check sin aplicar                                                                                         | Paso 1 y aplicar App Check en AI Logic                                                        |
+| 429 «Gemini Developer API is overloaded»                    | Gemini saturado; no es la cuota propia                                                                                                            | Pasajero: la app reintenta dos veces. Si se repite, otro modelo con `recipe_model`            |
+| 429 «prepayment credits are depleted»                       | El proyecto quedó con facturación de prepago sin saldo (Google migró las cuentas a prepago en octubre de 2026) y no vuelve solo al nivel gratuito | Desactivar la facturación del proyecto para volver al nivel gratuito, o recargar en AI Studio |
 
 ### Implementación
 
@@ -201,7 +210,7 @@ Puede adelantarse en cuanto la fase 0 esté desplegada.
 ## Fase 8 — Pulido
 
 1. Revisar pantalla por pantalla el comportamiento sin conexión: qué se ve, qué se puede editar y qué queda desactivado. Añadir el aviso de sin conexión.
-2. **[Iván]** Activar la exigencia de App Check; Claude comprueba que la web, la PWA de Windows y la TWA siguen funcionando.
+2. ✓ **[Iván]** Activar la exigencia de App Check (adelantado a la fase 1); falta comprobar que la PWA de Windows y la TWA siguen funcionando.
 3. Repasar la accesibilidad: foco visible, etiquetas en los botones de icono, contraste, zonas táctiles y movimiento reducido.
 4. Repasar el rendimiento: tamaño del paquete inicial, carga diferida y peso de las imágenes.
 5. Revisar las reglas de seguridad una última vez y los mensajes de error de cuota.
@@ -210,24 +219,24 @@ Puede adelantarse en cuanto la fase 0 esté desplegada.
 
 ## Dónde va cada clave
 
-| Qué | Dónde | Secreto |
-|---|---|---|
-| Configuración web de Firebase | Archivos de entorno, en el repositorio | No |
-| Clave de sitio de reCAPTCHA (App Check) | Archivos de entorno, en el repositorio | No |
-| UID del propietario | Reglas de Firestore, en el repositorio | No |
-| Clave de la API de Gemini | En ningún sitio de la app: AI Logic la gestiona en Firebase | Sí |
-| Token de depuración de App Check | Solo en el equipo de desarrollo, fuera del repositorio | Sí |
-| Cuenta de servicio para desplegar | GitHub Secrets | Sí |
-| Keystore de Android, contraseñas y alias | GitHub Secrets y una copia fuera de GitHub | Sí |
+| Qué                                      | Dónde                                                       | Secreto |
+| ---------------------------------------- | ----------------------------------------------------------- | ------- |
+| Configuración web de Firebase            | Archivos de entorno, en el repositorio                      | No      |
+| Clave de sitio de reCAPTCHA (App Check)  | Archivos de entorno, en el repositorio                      | No      |
+| UID del propietario                      | Reglas de Firestore, en el repositorio                      | No      |
+| Clave de la API de Gemini                | En ningún sitio de la app: AI Logic la gestiona en Firebase | Sí      |
+| Token de depuración de App Check         | Solo en el equipo de desarrollo, fuera del repositorio      | Sí      |
+| Cuenta de servicio para desplegar        | GitHub Secrets                                              | Sí      |
+| Keystore de Android, contraseñas y alias | GitHub Secrets y una copia fuera de GitHub                  | Sí      |
 
 ## Decisiones pendientes y cuándo hacen falta
 
-| Decisión | Antes de |
-|---|---|
-| Cuándo se guarda una receta generada | Fase 1 |
-| ~~Qué hace «Ver los 6 ingredientes»~~ Decidido: desplegar en el sitio | Fase 2 |
-| Cómo se genera el menú semanal | Fase 5 |
-| Imagen para todas las recetas o solo las guardadas | Fase 6 |
-| Preguntar a Simmer en el modo cocina | Fase 6 |
-| Dónde se guardan las imágenes | Fase 6 |
-| Identificador del paquete de Android | Fase 7 |
+| Decisión                                                              | Antes de |
+| --------------------------------------------------------------------- | -------- |
+| Cuándo se guarda una receta generada                                  | Fase 1   |
+| ~~Qué hace «Ver los 6 ingredientes»~~ Decidido: desplegar en el sitio | Fase 2   |
+| Cómo se genera el menú semanal                                        | Fase 5   |
+| Imagen para todas las recetas o solo las guardadas                    | Fase 6   |
+| Preguntar a Simmer en el modo cocina                                  | Fase 6   |
+| Dónde se guardan las imágenes                                         | Fase 6   |
+| Identificador del paquete de Android                                  | Fase 7   |
