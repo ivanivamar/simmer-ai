@@ -9,6 +9,7 @@ export type AiErrorKind =
   | 'blocked'
   | 'unavailable'
   | 'overloaded'
+  | 'billing'
   | 'setup'
   | 'request'
   | 'cancelled'
@@ -34,6 +35,8 @@ export const AI_ERROR_MESSAGES: Record<AiErrorKind, string> = {
   invalid: 'Simmer se ha liado con la receta. Vuelve a intentarlo.',
   blocked: 'Simmer no puede ayudar con esa petición. Prueba a pedirlo de otra forma.',
   unavailable: 'Simmer no está disponible ahora mismo. Vuelve a intentarlo en un momento.',
+  billing:
+    'Se han acabado los créditos de Gemini del proyecto. Revisa la facturación en AI Studio.',
   overloaded: 'Gemini está saturado ahora mismo. Vuelve a intentarlo en un par de minutos.',
   setup: 'Simmer no está bien configurado (AI Logic, App Check o el modelo).',
   request: 'La petición a Simmer no es válida. Es un fallo de la app, no tuyo.',
@@ -63,6 +66,10 @@ export function classifyAiError(error: unknown): RecipeAiError {
 
   // Saturación de Gemini (no es tu cuota): llega como 429 o 503 con este motivo.
   if (lower.includes('overloaded')) return new RecipeAiError('overloaded', error);
+  // Facturación del proyecto en AI Studio (créditos de prepago agotados): no es pasajero.
+  if (lower.includes('prepayment') || lower.includes('credits are depleted')) {
+    return new RecipeAiError('billing', error);
+  }
   if (status === 429 || lower.includes('resource_exhausted')) {
     // El límite diario (por ejemplo, el del plan gratuito) no se recupera en un rato.
     const daily = lower.includes('per day') || lower.includes('perday');

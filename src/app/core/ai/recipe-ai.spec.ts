@@ -114,6 +114,13 @@ describe('RecipeAi', () => {
 describe('classifyAiError', () => {
   it.each([
     [{ customErrorData: { status: 429 } }, 'quota'],
+    [
+      {
+        customErrorData: { status: 429 },
+        message: '[429 ] Your prepayment credits are depleted. Please go to AI Studio',
+      },
+      'billing',
+    ],
     [{ message: 'RESOURCE_EXHAUSTED' }, 'quota'],
     [
       {
